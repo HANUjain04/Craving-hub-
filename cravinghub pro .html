@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FoodVerse AI | Next-Gen Dining Ecosystem</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf3f0', 100: '#fbe5df', 200: '#f6cbc5', 300: '#f1aba3',
+                            400: '#ea7f72', 500: '#e15c4d', 600: '#ce4132', 700: '#ac3326',
+                            800: '#8f2e23', 900: '#772a21',
+                        },
+                        surface: { base: '#060a13', raised: '#111827', hover: '#1e293b', border: '#334155' }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'swipe-right': 'swipeRight 0.5s ease-out forwards',
+                        'swipe-left': 'swipeLeft 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-12px)' } },
+                        slideUp: { 'from': { opacity: '0', transform: 'translateY(40px)' }, 'to': { opacity: '1', transform: 'translateY(0)' } },
+                        swipeRight: { 'to': { transform: 'translateX(250px) rotate(25deg)', opacity: '0' } },
+                        swipeLeft: { 'to': { transform: 'translateX(-250px) rotate(-25deg)', opacity: '0' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: theme('colors.surface.base'); color: #f8fafc; overflow-x: hidden; -webkit-tap-highlight-color: transparent; text-rendering: optimizeLegibility; }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: theme('colors.surface.base'); }
+        ::-webkit-scrollbar-thumb { background: theme('colors.surface.border'); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: theme('colors.slate.500'); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Premium Glassmorphism */
+        .glass-panel { background: rgba(6, 10, 19, 0.7); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .glass-card { background: linear-gradient(160deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.9) 100%); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6); }
+        .hero-gradient { background: linear-gradient(to top, theme('colors.surface.base') 0%, rgba(6, 10, 19, 0.7) 50%, transparent 100%); }
+        
+        .tab-btn { position: relative; transition: all 0.3s ease; outline: none; }
+        .tab-btn::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background-color: theme('colors.brand.500'); transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 0 10px theme('colors.brand.500'); }
+        .tab-btn.active { color: theme('colors.brand.500'); font-weight: 700; text-shadow: 0 0 15px rgba(225, 92, 77, 0.4); }
+        .tab-btn.active::after { width: 100%; }
+        
+        .modal-overlay { background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); }
+        .scale-in { animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; transform: scale(0.95); opacity: 0; }
+        @keyframes scaleIn { to { transform: scale(1); opacity: 1; } }
+
+        /* Background Ambient Orbs */
+        .ambient-orb { position: fixed; border-radius: 50%; filter: blur(100px); z-index: -1; pointer-events: none; opacity: 0.4; }
+
+        /* Dietary Shield Blur Effect */
+        .dietary-shield-content { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .dietary-shield-active .dietary-shield-content { filter: blur(10px) grayscale(90%); pointer-events: none; opacity: 0.4; }
+        .dietary-shield-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
+        .dietary-shield-active .dietary-shield-lock { opacity: 1; pointer-events: auto; }
+
+        #toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 12px; pointer-events: none; width: 90%; max-w: 400px; }
+        .toast { background: rgba(17, 24, 39, 0.95); backdrop-filter: blur(12px); border: 1px solid theme('colors.surface.border'); border-left: 4px solid theme('colors.brand.500'); color: white; padding: 16px 20px; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; pointer-events: auto; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        .swipe-card { position: absolute; top: 0; left: 0; right: 0; bottom: 0; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: 50% 100%; cursor: grab; }
+        .swipe-card:active { cursor: grabbing; }
+
+        .ar-grid { background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 30px 30px; transform: perspective(500px) rotateX(60deg) scale(2.5); transform-origin: top center; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white pb-20 md:pb-0 relative">
+
+    <!-- Ambient Glowing Background Orbs -->
+    <div class="ambient-orb w-[600px] h-[600px] bg-brand-600/20 top-[-200px] left-[-200px] animate-float-slow"></div>
+    <div class="ambient-orb w-[500px] h-[500px] bg-purple-600/20 bottom-[100px] right-[-100px] animate-pulse-slow"></div>
+
+    <nav class="fixed top-0 w-full z-50 glass-panel transition-all duration-300 shadow-lg" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand -->
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="window.App.navigate('discovery')">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-display font-bold text-2xl shadow-[0_0_20px_rgba(225,92,77,0.4)] group-hover:shadow-[0_0_35px_rgba(225,92,77,0.7)] transition-all duration-300 group-hover:scale-105">F</div>
+                    <span class="font-display font-bold text-2xl tracking-tight hidden sm:block text-white drop-shadow-md">FoodVerse<span class="text-brand-500">.AI</span></span>
+                </div>
+
+                <!-- Global AI Search -->
+                <div class="hidden md:flex flex-1 max-w-2xl mx-12">
+                    <div class="relative w-full group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="sparkles" class="h-5 w-5 text-brand-400 group-focus-within:text-brand-500 transition-colors drop-shadow-md"></i>
+                        </div>
+                        <input type="text" oninput="window.UI.handleSearch(this.value)" class="block w-full pl-12 pr-24 py-3.5 border border-white/10 rounded-full leading-5 bg-white/5 backdrop-blur-md text-slate-100 placeholder-slate-400 focus:outline-none focus:bg-white/10 focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/50 shadow-inner transition-all text-sm font-medium" placeholder="Mood routing: 'I need a quiet cozy cafe for deep work...'">
+                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-1">
+                            <button onclick="window.App.showToast('Voice AI Sommelier Activated. Listening...', 'success')" class="p-2 rounded-full text-brand-400 hover:text-white hover:bg-brand-500/20 transition-colors" title="Voice Search / AI Sommelier">
+                                <i data-lucide="mic" class="h-4 w-4"></i>
+                            </button>
+                            <button onclick="window.Modals.open('ar-modal')" class="p-2 rounded-full text-blue-400 hover:text-white hover:bg-blue-500/20 transition-colors" title="Reverse Recipe & Calorie Scanner">
+                                <i data-lucide="scan" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions (Fixed Buttons) -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <button onclick="window.App.showToast('Digital Passport: You have explored 4 cities in Rajasthan!', 'success')" class="p-2.5 rounded-full text-yellow-400 hover:bg-yellow-400/10 transition-colors relative hidden sm:block" title="Digital Passport">
+                        <i data-lucide="book" class="h-5 w-5"></i>
+                    </button>
+                    <button onclick="window.App.showToast('No new notifications.', 'success')" class="p-2.5 rounded-full text-slate-300 hover:bg-surface-raised hover:text-white transition-colors relative group">
+                        <i data-lucide="bell" class="h-5 w-5 group-hover:scale-110 transition-transform"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-brand-500 rounded-full shadow-[0_0_10px_rgba(225,92,77,0.8)]"></span>
+                    </button>
+                    <button onclick="window.Cart.toggle()" class="p-2.5 rounded-full text-slate-300 hover:bg-surface-raised hover:text-white transition-colors relative group">
+                        <i data-lucide="shopping-bag" class="h-5 w-5 group-hover:scale-110 transition-transform"></i>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-brand-500 text-white text-[10px] font-bold flex items-center justify-center rounded-full scale-0 transition-transform shadow-[0_0_15px_rgba(225,92,77,0.6)]">0</span>
+                    </button>
+                    <div onclick="window.App.showToast('Opening Profile Settings...', 'success')" class="h-10 w-10 rounded-full border-2 border-surface-border overflow-hidden cursor-pointer hover:border-brand-500 transition-colors ml-2 shadow-lg">
+                        <img src="https://i.pravatar.cc/150?img=68" alt="Profile" class="h-full w-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= VIEW 1: DISCOVERY FEED ================= -->
+    <div id="view-discovery" class="pt-32 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        
+        <!-- Smart Weather Pairings Banner -->
+        <div class="mb-10 bg-gradient-to-r from-blue-900/50 to-surface-raised border border-blue-500/30 rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between shadow-[0_10px_40px_rgba(59,130,246,0.15)] backdrop-blur-md">
+            <div class="flex items-center gap-5 mb-4 sm:mb-0">
+                <div class="w-14 h-14 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center text-3xl shadow-inner">🌧️</div>
+                <div>
+                    <h3 class="text-white font-bold font-display text-lg">Monsoon in Jaipur (24°C)</h3>
+                    <p class="text-sm text-blue-200 mt-1">AI Suggests: Perfect weather for hot Pyaz Kachori & Masala Chai.</p>
+                </div>
+            </div>
+            <button class="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-[0_10px_20px_rgba(59,130,246,0.3)] transition-all active:scale-95">Find Chai Spots</button>
+        </div>
+
+        <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 animate-slide-up">
+            <div>
+                <h1 class="text-5xl sm:text-6xl md:text-7xl font-display font-bold text-white mb-4 tracking-tight drop-shadow-xl">Discover <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-yellow-400">Rajasthan</span></h1>
+                <p class="text-slate-400 text-lg font-medium" id="db-counter">Curated dining experiences matched to your exact vibe.</p>
+            </div>
+            <div class="flex items-center gap-4 bg-white/5 border border-white/10 px-6 py-3.5 rounded-2xl shadow-xl backdrop-blur-md cursor-pointer hover:bg-white/10 transition-colors">
+                <div class="w-10 h-10 rounded-full bg-brand-500/20 flex items-center justify-center"><i data-lucide="compass" class="w-5 h-5 text-brand-400"></i></div>
+                <div>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Location</p>
+                    <p class="text-base font-bold text-white leading-tight">Rajasthan Ecosystem</p>
+                </div>
+                <i data-lucide="chevron-down" class="w-5 h-5 text-slate-500 ml-2"></i>
+            </div>
+        </div>
+        
+        <!-- Filters Area -->
+        <div class="flex flex-col sm:flex-row gap-4 mb-10 animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2 flex-1" id="filter-container">
+                <button onclick="window.UI.filterCity('All')" class="filter-btn active bg-brand-500 text-white px-6 py-3.5 rounded-xl font-bold text-sm whitespace-nowrap shadow-[0_0_20px_rgba(225,92,77,0.5)] transition-all border border-transparent">All Locations</button>
+                <button onclick="window.App.showToast('Showing Surplus Food Deals to reduce waste.', 'success')" class="filter-btn bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 px-6 py-3.5 rounded-xl font-bold text-sm whitespace-nowrap border border-emerald-500/30 transition-all flex items-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.15)]"><i data-lucide="leaf" class="w-4 h-4"></i> Food Rescue (-80%)</button>
+                <button onclick="window.UI.filterCity('Jaipur')" class="filter-btn bg-surface-raised/50 text-slate-300 hover:text-white px-6 py-3.5 rounded-xl font-bold text-sm whitespace-nowrap border border-white/10 transition-all backdrop-blur">Jaipur</button>
+                <button onclick="window.UI.filterCity('Udaipur')" class="filter-btn bg-surface-raised/50 text-slate-300 hover:text-white px-6 py-3.5 rounded-xl font-bold text-sm whitespace-nowrap border border-white/10 transition-all backdrop-blur">Udaipur</button>
+                <button onclick="window.UI.filterCity('Jodhpur')" class="filter-btn bg-surface-raised/50 text-slate-300 hover:text-white px-6 py-3.5 rounded-xl font-bold text-sm whitespace-nowrap border border-white/10 transition-all backdrop-blur">Jodhpur</button>
+                <button onclick="window.UI.filterCity('Pushkar')" class="filter-btn bg-surface-raised/50 text-slate-300 hover:text-white px-6 py-3.5 rounded-xl font-bold text-sm whitespace-nowrap border border-white/10 transition-all backdrop-blur">Pushkar</button>
+            </div>
+            <button onclick="window.Modals.open('palate-profiler-modal')" class="bg-gradient-to-r from-purple-600 to-brand-500 border border-transparent text-white px-6 py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shrink-0 hover:shadow-[0_0_25px_rgba(139,92,246,0.5)] transition-all active:scale-95">
+                <i data-lucide="brain" class="w-4 h-4"></i> AI Palate Profiler
+            </button>
+        </div>
+
+        <!-- Restaurant Grid -->
+        <div id="restaurant-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Dynamically injected via JS -->
+        </div>
+        
+        <div class="mt-16 text-center" id="load-more-container">
+            <button onclick="window.UI.loadMore()" class="bg-surface-raised/80 backdrop-blur-md border border-white/10 text-white px-10 py-4 rounded-2xl font-bold hover:bg-white/10 transition-colors shadow-xl text-lg">Load More Experiences</button>
+        </div>
+    </div>
+
+    <!-- ================= VIEW 2: RESTAURANT PROFILE ================= -->
+    <div id="view-restaurant" class="pb-24 hidden relative z-10">
+        
+        <!-- Floating Back Button & Heritage Audio -->
+        <div class="fixed top-24 left-4 sm:left-8 z-[40] flex flex-col gap-4">
+            <button onclick="window.App.navigate('discovery')" class="bg-surface-base/80 backdrop-blur-xl border border-white/10 p-3.5 rounded-full text-white hover:bg-brand-500 hover:border-brand-500 transition-all shadow-[0_10px_30px_rgba(0,0,0,0.5)] group">
+                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
+            </button>
+            <button onclick="window.App.showToast('Playing Heritage Audio Tour...', 'success')" class="bg-yellow-500/90 backdrop-blur-xl border border-yellow-400 p-3.5 rounded-full text-black hover:bg-yellow-400 transition-all shadow-[0_10px_30px_rgba(234,179,8,0.3)] group" title="Heritage Audio Tour">
+                <i data-lucide="headphones" class="w-6 h-6 group-hover:scale-110 transition-transform"></i>
+            </button>
+        </div>
+
+        <!-- Hero Section -->
+        <div class="relative h-[60vh] sm:h-[75vh] w-full bg-black overflow-hidden">
+            <img id="res-cover" src="" alt="Cover" class="w-full h-full object-cover opacity-60 transition-transform duration-[30s] transform hover:scale-110 ease-out">
+            <div class="absolute inset-0 hero-gradient"></div>
+            
+            <div class="absolute bottom-0 w-full">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 flex flex-col md:flex-row items-end md:items-center justify-between gap-8">
+                    <div class="w-full md:w-auto">
+                        <div class="flex items-center gap-4 mb-4">
+                            <h1 id="res-name" class="text-5xl sm:text-6xl lg:text-8xl font-display font-bold text-white tracking-tight drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]">Name</h1>
+                            <div class="bg-blue-500/20 p-1.5 rounded-full border border-blue-500/40 backdrop-blur-md shadow-[0_0_15px_rgba(59,130,246,0.5)]"><i data-lucide="check-circle-2" class="w-7 h-7 text-blue-400" title="Verified Place"></i></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm sm:text-base text-slate-200 font-medium mt-6">
+                            <button onclick="window.App.showToast('Opening Uber/Ola with pre-filled destination...', 'success')" class="flex items-center gap-2 bg-white/10 border border-white/10 px-4 py-2 rounded-xl backdrop-blur-md shadow-lg hover:bg-brand-500/30 hover:border-brand-500/50 hover:text-white transition-all cursor-pointer"><i data-lucide="navigation" class="w-4 h-4 text-brand-400"></i> <span id="res-location">Location</span></button>
+                            <span class="hidden sm:block text-white/30">•</span>
+                            <span class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-4 py-2 rounded-xl backdrop-blur-md shadow-lg"><i data-lucide="clock" class="w-4 h-4"></i> <span id="res-hours">Open Now</span></span>
+                            <span class="hidden sm:block text-white/30">•</span>
+                            <span class="flex items-center gap-2 bg-white/10 border border-white/10 px-4 py-2 rounded-xl backdrop-blur-md shadow-lg"><i data-lucide="phone" class="w-4 h-4 text-brand-400"></i> <span id="res-contact">+91 00000 00000</span></span>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 mt-6">
+                            <span id="res-cuisine" class="text-white font-bold tracking-wide text-xl drop-shadow-md">Cuisine</span>
+                            <span class="text-slate-500">•</span>
+                            <a id="res-maps-btn" href="#" target="_blank" class="text-brand-400 hover:text-brand-300 text-sm font-bold flex items-center gap-1.5 transition-colors uppercase tracking-widest bg-brand-500/10 px-3 py-1.5 rounded-lg border border-brand-500/20"><i data-lucide="map" class="w-4 h-4"></i> Google Maps</a>
+                        </div>
+                        
+                        <div id="res-tags" class="flex gap-2.5 mt-6 overflow-x-auto hide-scrollbar pb-1">
+                            <!-- Tags injected via JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap w-full md:w-auto gap-4 shrink-0">
+                        <button onclick="window.Modals.open('vr-walkthrough-modal')" class="flex-1 md:flex-none bg-purple-600/60 hover:bg-purple-600 backdrop-blur-xl border border-purple-500/50 hover:border-purple-400 px-8 py-4.5 rounded-2xl font-bold text-white transition-all flex items-center justify-center gap-2 shadow-[0_10px_40px_rgba(147,51,234,0.4)] text-lg">
+                            <i data-lucide="monitor" class="w-6 h-6"></i> VR Walkthrough
+                        </button>
+                        <button onclick="window.Modals.open('booking-modal')" class="flex-1 md:flex-none bg-brand-500 hover:bg-brand-600 px-10 py-4.5 rounded-2xl font-bold text-white shadow-[0_10px_40px_rgba(225,92,77,0.5)] transition-all active:scale-95 flex items-center justify-center gap-2 text-lg">
+                            <i data-lucide="calendar-check" class="w-6 h-6"></i> Reserve Table
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+            <!-- Quick Stats Row -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mb-10">
+                <div class="glass-card rounded-3xl p-6 flex items-center gap-5 card-hover cursor-pointer">
+                    <div class="w-16 h-16 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center shrink-0 shadow-inner"><i data-lucide="star" class="w-8 h-8 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_10px_rgba(234,179,8,0.8)]"></i></div>
+                    <div>
+                        <p id="stat-rating" class="text-4xl font-display font-bold text-white leading-none">4.8</p>
+                        <p id="stat-reviews" class="text-sm font-medium text-slate-400 mt-1.5 uppercase tracking-wide">Reviews</p>
+                    </div>
+                </div>
+                <div class="glass-card rounded-3xl p-6 flex items-center gap-5 card-hover cursor-pointer">
+                    <div class="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0 shadow-inner"><i data-lucide="wifi" class="w-8 h-8 text-blue-400 drop-shadow-[0_0_10px_rgba(96,165,250,0.8)]"></i></div>
+                    <div>
+                        <p id="stat-wifi" class="text-3xl font-display font-bold text-white leading-none">120M</p>
+                        <p class="text-sm font-medium text-slate-400 mt-1.5 uppercase tracking-wide">Free WiFi</p>
+                    </div>
+                </div>
+                <div class="glass-card rounded-3xl p-6 flex items-center gap-5 card-hover cursor-pointer" onclick="window.App.showToast('Crowd Prediction: Peaking at 8PM tonight.', 'success')">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0 shadow-inner"><i data-lucide="users" class="w-8 h-8 text-purple-400 drop-shadow-[0_0_10px_rgba(192,132,252,0.8)]"></i></div>
+                    <div>
+                        <p id="stat-crowd" class="text-2xl font-display font-bold text-white leading-none">Moderate</p>
+                        <p class="text-sm font-medium text-slate-400 mt-1.5 uppercase tracking-wide">Live Crowd</p>
+                    </div>
+                </div>
+                <div class="glass-card rounded-3xl p-6 flex items-center gap-5 card-hover cursor-pointer" onclick="window.App.showToast('Traceability Map: 80% ingredients sourced within 50km.', 'success')">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-inner"><i data-lucide="leaf" class="w-8 h-8 text-emerald-400 drop-shadow-[0_0_10px_rgba(52,211,153,0.8)]"></i></div>
+                    <div>
+                        <p id="stat-eco" class="text-3xl font-display font-bold text-white leading-none">94/100</p>
+                        <p class="text-sm font-medium text-slate-400 mt-1.5 uppercase tracking-wide">Eco Score</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Interior Gallery Row -->
+            <div class="mb-12">
+                <div class="flex justify-between items-center mb-5">
+                    <h3 class="font-display font-bold text-2xl text-white">Interior & Ambience Gallery</h3>
+                    <button class="text-brand-400 hover:text-white text-sm font-bold transition-colors flex items-center gap-1 bg-brand-500/10 px-4 py-2 rounded-lg">View All <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                </div>
+                <div id="res-gallery" class="flex gap-5 overflow-x-auto hide-scrollbar pb-4 snap-x">
+                    <!-- Gallery Injected via JS -->
+                </div>
+            </div>
+
+            <!-- Sticky Tabs Navigation -->
+            <div class="border-b border-white/10 mb-10 sticky top-20 z-30 bg-surface-base/80 backdrop-blur-xl pt-5 shadow-[0_20px_40px_rgba(6,10,19,0.9)]">
+                <nav class="flex gap-10 overflow-x-auto hide-scrollbar" aria-label="Tabs">
+                    <button onclick="window.UI.switchTab('menu')" class="tab-btn pb-5 text-xl font-bold text-brand-500 active whitespace-nowrap" data-tab="menu">Digital Menu</button>
+                    <button onclick="window.UI.switchTab('experience')" class="tab-btn pb-5 text-xl font-bold text-slate-400 hover:text-white whitespace-nowrap transition-colors" data-tab="experience">AI Experience</button>
+                    <button onclick="window.UI.switchTab('creators')" class="tab-btn pb-5 text-xl font-bold text-slate-400 hover:text-white whitespace-nowrap transition-colors flex items-center gap-2" data-tab="creators"><i data-lucide="sparkles" class="w-5 h-5 text-purple-400"></i> Creator Mode</button>
+                    <button onclick="window.UI.switchTab('reviews')" class="tab-btn pb-5 text-xl font-bold text-slate-400 hover:text-white whitespace-nowrap transition-colors" data-tab="reviews">Community</button>
+                </nav>
+            </div>
+
+            <!-- TAB CONTENT: MENU -->
+            <div id="tab-content-menu" class="tab-content" style="display: block;">
+                <div class="flex flex-col lg:flex-row gap-10">
+                    <!-- Menu Sidebar -->
+                    <div class="hidden lg:block w-80 shrink-0 sticky top-48 h-fit">
+                        <div class="glass-card rounded-3xl p-7">
+                            <h3 class="font-bold text-white mb-6 flex items-center gap-3 text-xl"><i data-lucide="book-open" class="w-6 h-6 text-brand-400"></i> Menu Categories</h3>
+                            <ul id="menu-categories-list" class="space-y-2">
+                                <!-- Injected via JS -->
+                            </ul>
+                            <div class="mt-8 border-t border-white/10 pt-8">
+                                <h3 class="font-bold text-white mb-5 text-base flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5 text-emerald-400"></i> AI Dietary Shield</h3>
+                                <p class="text-sm text-slate-400 mb-5 leading-relaxed">Non-compliant items will be instantly blurred to prevent accidental orders.</p>
+                                <div class="flex flex-col gap-4">
+                                    <label class="flex items-center gap-4 bg-surface-raised border border-white/10 px-5 py-4 rounded-2xl cursor-pointer hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all shadow-inner">
+                                        <input type="checkbox" id="filter-veg" onchange="window.App.toggleDietaryShield()" class="accent-emerald-500 w-6 h-6 rounded bg-surface-base border-surface-border cursor-pointer"> <span class="text-base font-bold text-white">Pure Veg Shield</span>
+                                    </label>
+                                    <button onclick="window.App.showToast('AI is generating plant-based alternatives for this menu...', 'success')" class="w-full bg-gradient-to-r from-emerald-600/20 to-emerald-500/10 border border-emerald-500/30 text-emerald-400 py-4 rounded-2xl font-bold text-sm hover:bg-emerald-500 hover:text-white transition-all flex justify-center items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.15)]"><i data-lucide="wand-2" class="w-5 h-5"></i> Vegan AI Alternatives</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menu Grid -->
+                    <div class="flex-1" id="res-menu-container">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT: EXPERIENCE -->
+            <div id="tab-content-experience" class="tab-content" style="display: none;">
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                    <div class="space-y-6">
+                        <div class="glass-card rounded-3xl p-8 border-t-2 border-t-emerald-500/50 shadow-[0_20px_40px_rgba(16,185,129,0.1)]">
+                            <h3 class="font-bold text-2xl text-white flex items-center gap-3 mb-8"><i data-lucide="brain-circuit" class="w-7 h-7 text-emerald-400"></i> Ambience Scores</h3>
+                            
+                            <div class="mb-8">
+                                <div class="flex justify-between text-base mb-3"><span class="text-slate-300 font-medium">Work & Study Friendly</span><span id="score-work" class="text-emerald-400 font-black text-lg">95/100</span></div>
+                                <div class="w-full bg-surface-raised border border-white/10 rounded-full h-3 overflow-hidden shadow-inner"><div id="bar-work" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full shadow-[0_0_15px_rgba(52,211,153,0.8)] transition-all duration-1000" style="width: 0%"></div></div>
+                            </div>
+                            
+                            <div class="mb-8">
+                                <div class="flex justify-between text-base mb-3"><span class="text-slate-300 font-medium">Date Night Vibe</span><span id="score-date" class="text-brand-400 font-black text-lg">78/100</span></div>
+                                <div class="w-full bg-surface-raised border border-white/10 rounded-full h-3 overflow-hidden shadow-inner"><div id="bar-date" class="bg-gradient-to-r from-brand-600 to-brand-400 h-full rounded-full shadow-[0_0_15px_rgba(225,92,77,0.8)] transition-all duration-1000" style="width: 0%"></div></div>
+                            </div>
+                            
+                            <div class="mb-8">
+                                <div class="flex justify-between text-base mb-3"><span class="text-slate-300 font-medium">Family Friendly</span><span id="score-family" class="text-blue-400 font-black text-lg">88/100</span></div>
+                                <div class="w-full bg-surface-raised border border-white/10 rounded-full h-3 overflow-hidden shadow-inner"><div id="bar-family" class="bg-gradient-to-r from-blue-600 to-blue-400 h-full rounded-full shadow-[0_0_15px_rgba(59,130,246,0.8)] transition-all duration-1000" style="width: 0%"></div></div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 pt-8 border-t border-white/10">
+                                <div class="bg-surface-raised/50 border border-white/10 p-4 rounded-2xl cursor-pointer hover:border-brand-500/50 hover:bg-surface-raised transition-all" onclick="window.App.showToast('Live Jukebox: Connected. Request a song for ₹50.', 'success')">
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-2 flex justify-between items-center">Music Profile <i data-lucide="play-circle" class="w-4 h-4 text-brand-400"></i></p>
+                                    <p class="text-base font-bold text-white truncate" id="vibe-music">Acoustic Lo-Fi</p>
+                                </div>
+                                <div class="bg-surface-raised/50 border border-white/10 p-4 rounded-2xl">
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-2">Noise Level</p>
+                                    <p class="text-base font-bold text-white truncate" id="vibe-noise">Moderate</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-3xl p-8 border border-white/10">
+                            <h3 class="font-bold text-xl text-white flex items-center gap-2 mb-6"><i data-lucide="wifi" class="w-6 h-6 text-blue-400"></i> Connectivity Details</h3>
+                            <div class="flex justify-between items-center bg-surface-raised/50 p-4 rounded-2xl border border-white/10 mb-4 shadow-inner">
+                                <span class="text-sm font-medium text-slate-300">Download Speed</span>
+                                <span class="text-base font-bold text-white" id="wifi-down">120 Mbps</span>
+                            </div>
+                            <div class="flex justify-between items-center bg-surface-raised/50 p-4 rounded-2xl border border-white/10 shadow-inner">
+                                <span class="text-sm font-medium text-slate-300">Charging Ports</span>
+                                <span class="text-base font-bold text-white" id="wifi-ports">Available at tables</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-2 space-y-8">
+                        <div class="glass-card rounded-3xl p-8 border border-white/10">
+                            <h3 class="font-bold text-2xl text-white mb-6">Amenities & Access</h3>
+                            <div class="grid sm:grid-cols-2 gap-5" id="res-amenities">
+                                <!-- JS injected -->
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-3xl p-8 border border-orange-500/30 relative overflow-hidden bg-gradient-to-br from-surface-raised to-orange-900/30 shadow-[0_20px_40px_rgba(249,115,22,0.1)]">
+                            <i data-lucide="languages" class="absolute -right-4 -bottom-4 w-40 h-40 text-orange-500/10"></i>
+                            <h3 class="font-bold text-2xl text-white mb-3 relative z-10">Real-Time Dialect Translator</h3>
+                            <p class="text-base text-slate-300 mb-6 relative z-10 font-medium">Traveling through Rajasthan? Translate traditional menu items instantly.</p>
+                            <div class="flex flex-col sm:flex-row gap-3 relative z-10">
+                                <input type="text" value="Ker Sangri" class="flex-1 bg-surface-base border border-orange-500/30 rounded-2xl px-6 py-4 text-white text-base font-medium focus:border-orange-500 outline-none shadow-inner">
+                                <button onclick="window.App.showToast('Translation: A traditional desert bean and berry dry curry, spicy and tangy.', 'success')" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-bold transition-all shadow-[0_0_20px_rgba(249,115,22,0.4)] active:scale-95 text-lg">Translate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT: CREATOR MODE -->
+            <div id="tab-content-creators" class="tab-content" style="display: none;">
+                 <div class="glass-card rounded-3xl p-6 relative overflow-hidden h-[500px] border border-white/10 group cursor-pointer shadow-2xl flex items-end mb-10">
+                    <img id="creator-video-thumb" src="" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-[10s]">
+                    <div class="absolute inset-0 bg-gradient-to-t from-surface-base via-surface-base/40 to-transparent"></div>
+                    
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-24 h-24 bg-white/10 backdrop-blur-xl rounded-full border border-white/30 flex items-center justify-center group-hover:bg-brand-500/90 group-hover:border-brand-400 transition-all duration-300 shadow-[0_0_40px_rgba(0,0,0,0.6)] group-hover:scale-110">
+                            <i data-lucide="play" class="w-10 h-10 text-white ml-1 drop-shadow-md"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="relative z-10 w-full flex justify-between items-end p-4">
+                        <div>
+                            <span class="text-xs font-bold px-3 py-1.5 bg-purple-600 text-white rounded-lg uppercase tracking-widest mb-3 inline-block shadow-lg">Viral Walkthrough</span>
+                            <h3 class="text-4xl font-display font-bold text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]">Ambience & Vibe Video</h3>
+                        </div>
+                        <span class="text-base font-bold text-white bg-black/70 px-4 py-2 rounded-xl backdrop-blur border border-white/10">01:45</span>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-3xl p-10 relative overflow-hidden border-t-2 border-t-purple-500/50 shadow-[0_20px_40px_rgba(147,51,234,0.15)]">
+                    <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-purple-600/20 blur-[120px] rounded-full pointer-events-none"></div>
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 relative z-10 gap-6">
+                        <div>
+                            <h3 class="font-bold text-3xl font-display text-white flex items-center gap-3"><i data-lucide="instagram" class="w-8 h-8 text-purple-400"></i> Best Photography Spots</h3>
+                            <p class="text-slate-300 mt-2 text-lg font-medium">Curated locations for the perfect shot based on lighting and aesthetic.</p>
+                        </div>
+                        <button onclick="window.App.showToast('Launching Camera with AR Lighting Filter...', 'success')" class="text-sm font-bold px-6 py-3.5 bg-purple-600/20 border border-purple-500/50 hover:bg-purple-600 text-white rounded-2xl shadow-[0_0_20px_rgba(147,51,234,0.3)] flex items-center gap-2 uppercase tracking-wider shrink-0 transition-all active:scale-95"><i data-lucide="sun" class="w-5 h-5"></i> AR Lighting Preview</button>
+                    </div>
+                    
+                    <div id="res-photo-spots" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
+                        <!-- Photo spots injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB CONTENT: REVIEWS & COMMUNITY -->
+            <div id="tab-content-reviews" class="tab-content" style="display: none;">
+                <div class="glass-card rounded-3xl p-10 mb-12 border-t-2 border-t-blue-500/50 relative overflow-hidden shadow-[0_20px_40px_rgba(59,130,246,0.15)]">
+                    <div class="absolute -top-20 -left-20 w-[400px] h-[400px] bg-blue-600/20 blur-[120px] rounded-full pointer-events-none"></div>
+                    
+                    <div class="flex flex-col lg:flex-row gap-12 relative z-10">
+                        <div class="w-full lg:w-1/3 border-b lg:border-b-0 lg:border-r border-white/10 pb-8 lg:pb-0 lg:pr-8">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mb-6 shadow-[0_10px_20px_rgba(59,130,246,0.4)]">
+                                <i data-lucide="bot" class="w-8 h-8 text-white"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-4xl text-white mb-3 tracking-tight">AI Synthesis</h3>
+                            <p class="text-lg text-slate-300 font-medium mb-8 leading-relaxed">Analyzed from thousands of reviews using Natural Language Processing.</p>
+                            
+                            <div class="bg-surface-raised/50 border border-white/10 rounded-2xl p-6 shadow-inner">
+                                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-4">Rating Distribution</p>
+                                <div class="space-y-3">
+                                    <div class="flex items-center gap-3"><span class="text-base text-white font-bold w-4">5</span><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><div class="flex-1 bg-surface-base h-2.5 rounded-full overflow-hidden shadow-inner"><div class="bg-yellow-500 h-full w-[85%] rounded-full shadow-[0_0_10px_rgba(234,179,8,0.8)]"></div></div></div>
+                                    <div class="flex items-center gap-3"><span class="text-base text-white font-bold w-4">4</span><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><div class="flex-1 bg-surface-base h-2.5 rounded-full overflow-hidden shadow-inner"><div class="bg-yellow-500 h-full w-[10%] rounded-full"></div></div></div>
+                                    <div class="flex items-center gap-3"><span class="text-base text-white font-bold w-4">3</span><i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i><div class="flex-1 bg-surface-base h-2.5 rounded-full overflow-hidden shadow-inner"><div class="bg-yellow-500 h-full w-[3%] rounded-full"></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="w-full lg:w-2/3 grid sm:grid-cols-2 gap-8">
+                            <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-3xl p-8 shadow-inner">
+                                <h4 class="text-emerald-400 font-bold text-xl mb-6 flex items-center gap-3"><i data-lucide="thumbs-up" class="w-6 h-6"></i> Highlighted Pros</h4>
+                                <ul class="space-y-5 text-base text-slate-200 font-medium" id="ai-pros">
+                                    <!-- Injected via JS -->
+                                </ul>
+                            </div>
+                            <div class="bg-rose-500/10 border border-rose-500/20 rounded-3xl p-8 shadow-inner">
+                                <h4 class="text-rose-400 font-bold text-xl mb-6 flex items-center gap-3"><i data-lucide="thumbs-down" class="w-6 h-6"></i> Points of Friction</h4>
+                                <ul class="space-y-5 text-base text-slate-200 font-medium" id="ai-cons">
+                                    <!-- Injected via JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-8 flex justify-between items-center">
+                    <h3 class="font-display font-bold text-3xl text-white">Community Experience</h3>
+                    <select class="bg-surface-raised border border-white/10 text-white px-5 py-3 rounded-xl text-base font-medium outline-none focus:border-brand-500 shadow-lg cursor-pointer">
+                        <option>Most Helpful</option>
+                        <option>Highest Rated</option>
+                        <option>Newest First</option>
+                    </select>
+                </div>
+                
+                <div class="space-y-6" id="user-reviews-container">
+                    <div class="glass-card rounded-3xl p-8 border border-white/10">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="flex items-center gap-5">
+                                <img src="https://i.pravatar.cc/150?img=12" class="w-14 h-14 rounded-full object-cover border-2 border-surface-border shadow-lg">
+                                <div>
+                                    <h5 class="text-white font-bold text-lg">Rahul Sharma</h5>
+                                    <p class="text-sm text-slate-400 font-medium mt-0.5">Local Guide • 45 Reviews</p>
+                                </div>
+                            </div>
+                            <div class="flex text-yellow-500 gap-1"><i data-lucide="star" class="w-5 h-5 fill-yellow-500 drop-shadow-[0_0_5px_rgba(234,179,8,0.6)]"></i><i data-lucide="star" class="w-5 h-5 fill-yellow-500"></i><i data-lucide="star" class="w-5 h-5 fill-yellow-500"></i><i data-lucide="star" class="w-5 h-5 fill-yellow-500"></i><i data-lucide="star" class="w-5 h-5 fill-yellow-500"></i></div>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed font-medium text-lg">"Absolutely phenomenal experience. We went there for our anniversary and the staff made us feel like royalty. The food presentation was Instagram-perfect, and the taste backed it up 100%."</p>
+                        <div class="mt-6 flex gap-6 text-sm font-bold text-slate-400">
+                            <button class="hover:text-brand-400 transition-colors flex items-center gap-2"><i data-lucide="thumbs-up" class="w-5 h-5"></i> 24 Helpful</button>
+                            <span class="text-slate-600">•</span>
+                            <span>2 days ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ================= MODALS & OVERLAYS ================= -->
+    
+    <!-- Smart Cart Slide-over (Revamped Compact UI) -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-[420px] bg-surface-base border-l border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.8)] transform translate-x-full transition-transform duration-500 cubic-bezier(0.16, 1, 0.3, 1) z-[100] flex flex-col">
+        <div class="p-5 border-b border-white/10 flex justify-between items-center bg-surface-raised/80 backdrop-blur-xl">
+            <div>
+                <h2 class="text-2xl font-display font-bold text-white flex items-center gap-2.5"><i data-lucide="shopping-bag" class="w-6 h-6 text-brand-500 drop-shadow-[0_0_10px_rgba(225,92,77,0.5)]"></i> Your Order</h2>
+                <p class="text-xs text-slate-400 font-medium mt-1" id="cart-restaurant-name">Ready to checkout?</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="window.App.showToast('Group Cart link copied! Send to friends to add items.', 'success')" class="p-2 bg-blue-500/20 hover:bg-blue-500/40 rounded-lg text-blue-400 hover:text-white transition-colors border border-blue-500/30 shadow-lg" title="Share Cart Link"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+                <button onclick="window.Cart.toggle()" class="p-2 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors border border-transparent hover:border-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 bg-surface-base"></div>
+
+        <div class="p-6 bg-surface-raised border-t border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] z-10">
+            <div class="mb-5 space-y-3">
+                <label class="flex items-center justify-between cursor-pointer group bg-surface-base/50 p-2.5 rounded-lg border border-white/5">
+                    <div class="flex items-center gap-2.5 text-xs font-medium text-slate-300 group-hover:text-white transition-colors"><i data-lucide="volume-x" class="w-4 h-4 text-purple-400"></i> Silent Mode Service</div>
+                    <div class="relative"><input type="checkbox" class="sr-only peer"><div class="block bg-surface-raised border border-white/20 w-9 h-5 rounded-full peer-checked:bg-purple-500 transition-all"></div><div class="absolute left-1 top-1 bg-slate-300 w-3 h-3 rounded-full transition-all peer-checked:translate-x-4 peer-checked:bg-white shadow-sm"></div></div>
+                </label>
+                <label class="flex items-center justify-between cursor-pointer group bg-surface-base/50 p-2.5 rounded-lg border border-white/5">
+                    <div class="flex items-center gap-2.5 text-xs font-medium text-slate-300 group-hover:text-white transition-colors"><i data-lucide="package" class="w-4 h-4 text-emerald-400"></i> Steel Tiffin (Zero Waste)</div>
+                    <div class="relative"><input type="checkbox" class="sr-only peer" checked><div class="block bg-surface-raised border border-white/20 w-9 h-5 rounded-full peer-checked:bg-emerald-500 transition-all"></div><div class="absolute left-1 top-1 bg-slate-300 w-3 h-3 rounded-full transition-all peer-checked:translate-x-4 peer-checked:bg-white shadow-sm"></div></div>
+                </label>
+                <label class="flex items-center justify-between cursor-pointer group bg-surface-base/50 p-2.5 rounded-lg border border-white/5">
+                    <div class="flex items-center gap-2.5 text-xs font-medium text-slate-300 group-hover:text-white transition-colors"><i data-lucide="dog" class="w-4 h-4 text-yellow-400"></i> Round up for Stray NGO</div>
+                    <div class="relative"><input type="checkbox" class="sr-only peer" checked onchange="window.Cart.updateUI()"><div class="block bg-surface-raised border border-white/20 w-9 h-5 rounded-full peer-checked:bg-yellow-500 transition-all"></div><div class="absolute left-1 top-1 bg-slate-300 w-3 h-3 rounded-full transition-all peer-checked:translate-x-4 peer-checked:bg-white shadow-sm"></div></div>
+                </label>
+            </div>
+
+            <div class="space-y-2 mb-5 pt-3 border-t border-white/10">
+                <div class="flex justify-between text-xs font-medium text-slate-400"><span>Item Total</span><span id="cart-subtotal" class="text-white">₹0.00</span></div>
+                <div class="flex justify-between text-xs font-medium text-slate-400"><span>Platform Fee</span><span class="text-white">₹15.00</span></div>
+                <div class="flex justify-between text-xs font-medium text-slate-400"><span>Taxes & GST (5%)</span><span id="cart-tax" class="text-white">₹0.00</span></div>
+            </div>
+            
+            <div class="border-t border-white/10 pt-4 pb-5 flex justify-between items-end">
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">To Pay</p>
+                    <span id="cart-total" class="text-3xl font-display font-bold text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">₹0.00</span>
+                </div>
+                <button onclick="window.App.showToast('Select contacts via UPI to split this bill.', 'success')" class="text-xs font-bold text-brand-400 hover:text-white bg-brand-500/10 hover:bg-brand-500 px-3 py-2 rounded-lg border border-brand-500/30 transition-all flex items-center gap-1.5 shadow-lg"><i data-lucide="split" class="w-3 h-3"></i> Split Bill</button>
+            </div>
+            
+            <button onclick="window.Cart.checkout()" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-3.5 rounded-xl shadow-[0_10px_30px_rgba(225,92,77,0.4)] transition-all active:scale-95 disabled:opacity-50 disabled:grayscale flex items-center justify-center gap-2 text-lg" id="checkout-btn" disabled>
+                Proceed to Checkout <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+    <div id="cart-overlay" onclick="window.Cart.toggle()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[90] hidden transition-opacity duration-300 opacity-0 cursor-pointer"></div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="fixed inset-0 z-[110] hidden items-center justify-center">
+        <div class="absolute inset-0 modal-overlay cursor-pointer" onclick="window.Modals.close('booking-modal')"></div>
+        <div class="relative w-full max-w-lg bg-surface-raised rounded-3xl overflow-hidden border border-white/10 scale-in shadow-[0_20px_60px_rgba(0,0,0,0.8)] m-4 flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-surface-base">
+                <h3 class="text-white font-display font-bold text-3xl flex items-center gap-3"><i data-lucide="calendar-check" class="w-7 h-7 text-brand-500"></i> Reserve Table</h3>
+                <button onclick="window.Modals.close('booking-modal')" class="text-slate-400 hover:text-white bg-surface-raised p-2 rounded-full border border-white/10 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-8 overflow-y-auto hide-scrollbar space-y-8 bg-gradient-to-b from-surface-raised to-surface-base">
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-4 uppercase tracking-wider">Select Date</label>
+                    <div class="flex gap-4 overflow-x-auto hide-scrollbar pb-2">
+                        <div class="shrink-0 w-24 h-28 bg-brand-500 rounded-2xl flex flex-col items-center justify-center text-white shadow-[0_10px_20px_rgba(225,92,77,0.4)] border border-brand-400 cursor-pointer"><span class="text-sm font-medium mb-1">Today</span><span class="text-3xl font-bold">14</span></div>
+                        <div class="shrink-0 w-24 h-28 bg-surface-base rounded-2xl flex flex-col items-center justify-center text-slate-400 border border-white/10 cursor-pointer hover:border-brand-500 hover:text-white transition-colors shadow-inner"><span class="text-sm font-medium mb-1">Tomorrow</span><span class="text-3xl font-bold">15</span></div>
+                        <div class="shrink-0 w-24 h-28 bg-surface-base rounded-2xl flex flex-col items-center justify-center text-slate-400 border border-white/10 cursor-pointer hover:border-brand-500 hover:text-white transition-colors shadow-inner"><span class="text-sm font-medium mb-1">Mon</span><span class="text-3xl font-bold">16</span></div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Time</label>
+                        <select class="w-full bg-surface-base border border-white/10 rounded-xl px-5 py-4 text-white font-bold focus:outline-none focus:border-brand-500 appearance-none shadow-inner text-lg">
+                            <option>19:00 PM</option><option>19:30 PM</option><option>20:00 PM</option><option>20:30 PM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Guests</label>
+                        <select class="w-full bg-surface-base border border-white/10 rounded-xl px-5 py-4 text-white font-bold focus:outline-none focus:border-brand-500 appearance-none shadow-inner text-lg">
+                            <option>2 People</option><option>3 People</option><option>4 People</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button onclick="window.App.confirmBooking()" class="w-full bg-white text-black font-bold py-5 rounded-2xl hover:bg-slate-200 transition-colors shadow-[0_10px_30px_rgba(255,255,255,0.2)] text-xl mt-4 active:scale-95">Confirm Reservation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waitlist Modal -->
+    <div id="waitlist-modal" class="fixed inset-0 z-[110] hidden items-center justify-center">
+        <div class="absolute inset-0 modal-overlay cursor-pointer" onclick="window.Modals.close('waitlist-modal')"></div>
+        <div class="relative w-full max-w-md bg-surface-raised rounded-3xl overflow-hidden border border-white/10 scale-in shadow-[0_20px_60px_rgba(0,0,0,0.8)] m-4 flex flex-col">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-surface-base">
+                <h3 class="text-white font-display font-bold text-3xl flex items-center gap-3"><i data-lucide="clock-4" class="w-7 h-7 text-brand-500"></i> Live Queue</h3>
+                <button onclick="window.Modals.close('waitlist-modal')" class="text-slate-400 hover:text-white bg-surface-raised p-2 rounded-full border border-white/10 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-8 space-y-8 bg-gradient-to-b from-surface-raised to-surface-base">
+                <div class="bg-blue-500/10 border border-blue-500/30 p-6 rounded-2xl flex items-start gap-5 shadow-inner">
+                    <div class="bg-blue-500/20 p-3 rounded-full shrink-0"><i data-lucide="activity" class="w-7 h-7 text-blue-400"></i></div>
+                    <div>
+                        <p class="text-lg text-white font-bold mb-1">Queue Status: <span class="text-blue-400 drop-shadow-[0_0_5px_rgba(96,165,250,0.5)]">Moderate</span></p>
+                        <p class="text-sm text-slate-300 font-medium leading-relaxed">There are currently <strong class="text-white">4 parties</strong> ahead of you. Wait time is <strong class="text-white">15 mins</strong>.</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-4 uppercase tracking-wider">Party Size</label>
+                    <div class="flex gap-3">
+                        <button onclick="window.App.selectPartySize(this)" class="party-btn flex-1 bg-brand-500 text-white font-bold py-4 rounded-xl border border-brand-400 transition-colors shadow-[0_0_15px_rgba(225,92,77,0.4)] text-xl">2</button>
+                        <button onclick="window.App.selectPartySize(this)" class="party-btn flex-1 bg-surface-base text-slate-300 font-bold py-4 rounded-xl border border-white/10 hover:border-brand-500 transition-colors shadow-inner text-xl">3</button>
+                        <button onclick="window.App.selectPartySize(this)" class="party-btn flex-1 bg-surface-base text-slate-300 font-bold py-4 rounded-xl border border-white/10 hover:border-brand-500 transition-colors shadow-inner text-xl">4</button>
+                        <button onclick="window.App.selectPartySize(this)" class="party-btn flex-1 bg-surface-base text-slate-300 font-bold py-4 rounded-xl border border-white/10 hover:border-brand-500 transition-colors shadow-inner text-xl">5+</button>
+                    </div>
+                </div>
+                
+                <button onclick="window.App.confirmWaitlist()" class="w-full bg-brand-500 text-white font-bold py-5 rounded-2xl hover:bg-brand-600 transition-all shadow-[0_10px_30px_rgba(225,92,77,0.4)] text-xl mt-4 active:scale-95">Join Queue Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Palate Profiler Modal -->
+    <div id="palate-profiler-modal" class="fixed inset-0 z-[130] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-2xl" onclick="window.Modals.close('palate-profiler-modal')"></div>
+        <div class="relative w-full max-w-sm h-[650px] bg-transparent rounded-3xl m-4 flex flex-col items-center justify-center scale-in">
+            <h2 class="text-4xl font-display font-bold text-white mb-3 text-center drop-shadow-[0_0_15px_rgba(255,255,255,0.4)]">AI Palate Profiler</h2>
+            <p class="text-slate-300 text-center mb-10 font-medium px-4 text-lg">Swipe right if it looks tasty, left if not. We'll learn your exact taste profile.</p>
+            
+            <div class="relative w-full h-[350px] perspective-1000" id="swipe-container">
+                <div class="swipe-card bg-surface-raised rounded-3xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.8)] border border-white/10 absolute w-full z-30">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800" class="w-full h-64 object-cover rounded-2xl mb-5 pointer-events-none">
+                    <h3 class="text-2xl font-bold text-white text-center pointer-events-none drop-shadow-md">Avocado Toast & Greens</h3>
+                </div>
+                <div class="swipe-card bg-surface-raised rounded-3xl p-5 shadow-2xl border border-white/10 absolute w-full z-20 scale-95 translate-y-6 opacity-60"></div>
+                <div class="swipe-card bg-surface-raised rounded-3xl p-5 shadow-2xl border border-white/10 absolute w-full z-10 scale-90 translate-y-12 opacity-30"></div>
+            </div>
+            
+            <div class="flex gap-8 mt-10 relative z-40">
+                <button onclick="window.App.simulateSwipe('left')" class="w-20 h-20 rounded-full bg-surface-raised border border-rose-500/50 flex items-center justify-center text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-[0_10px_25px_rgba(244,63,94,0.3)] active:scale-90"><i data-lucide="x" class="w-10 h-10"></i></button>
+                <button onclick="window.App.simulateSwipe('right')" class="w-20 h-20 rounded-full bg-surface-raised border border-emerald-500/50 flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-[0_10px_25px_rgba(16,185,129,0.3)] active:scale-90"><i data-lucide="heart" class="w-9 h-9 fill-current"></i></button>
+            </div>
+            <button onclick="window.Modals.close('palate-profiler-modal')" class="text-slate-500 hover:text-white text-base font-bold mt-8 relative z-40 transition-colors uppercase tracking-wider">Skip for now</button>
+        </div>
+    </div>
+
+    <!-- AR Menu Modal -->
+    <div id="ar-modal" class="fixed inset-0 z-[120] hidden items-center justify-center">
+        <div class="absolute inset-0 modal-overlay" onclick="window.Modals.close('ar-modal')"></div>
+        <div class="relative w-full max-w-3xl bg-surface-base rounded-[2rem] overflow-hidden border border-purple-500/30 scale-in shadow-[0_0_60px_rgba(147,51,234,0.2)] m-4 flex flex-col">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center bg-surface-raised absolute top-0 w-full z-20 shadow-md backdrop-blur-md">
+                <h3 class="text-white font-bold text-xl flex items-center gap-3"><i data-lucide="box" class="w-6 h-6 text-purple-400"></i> AR Projection View</h3>
+                <button onclick="window.Modals.close('ar-modal')" class="text-slate-400 hover:text-white bg-surface-base p-2 rounded-full border border-white/10 transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            
+            <div class="relative h-[65vh] bg-surface-base flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 ar-grid pointer-events-none"></div>
+                <div class="relative z-10 w-72 h-72 sm:w-96 sm:h-96">
+                    <div class="absolute inset-0 bg-black/50 rounded-full blur-2xl transform translate-y-12 scale-90"></div>
+                    <img id="ar-image" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800" class="w-full h-full rounded-full object-cover animate-float shadow-[0_40px_60px_rgba(0,0,0,0.9)] ring-[12px] ring-surface-raised relative z-10" alt="3D Food">
+                </div>
+                
+                <div class="absolute bottom-10 left-0 w-full flex justify-center gap-5 z-20 px-6">
+                    <button class="bg-surface-raised/90 hover:bg-surface-hover backdrop-blur-xl text-white px-8 py-4 rounded-2xl font-bold border border-white/10 shadow-xl flex items-center gap-3 transition-colors text-lg"><i data-lucide="rotate-3d" class="w-6 h-6 text-brand-400"></i> Rotate 360°</button>
+                    <button onclick="window.App.showToast('Camera access required for physical AR placement.', 'error')" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-2xl font-bold shadow-[0_10px_30px_rgba(147,51,234,0.5)] flex items-center gap-3 transition-all active:scale-95 text-lg"><i data-lucide="scan" class="w-6 h-6"></i> Place on Table</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VR Walkthrough Modal -->
+    <div id="vr-walkthrough-modal" class="fixed inset-0 z-[120] hidden items-center justify-center">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-sm" onclick="window.Modals.close('vr-walkthrough-modal')"></div>
+        <div class="relative w-full max-w-4xl bg-surface-base rounded-3xl overflow-hidden border border-purple-500/50 scale-in shadow-[0_0_50px_rgba(147,51,234,0.3)] m-4 flex flex-col">
+            <div class="p-5 border-b border-surface-border flex justify-between items-center bg-slate-900 absolute top-0 w-full z-20">
+                <h3 class="text-white font-bold text-xl flex items-center gap-3"><i data-lucide="monitor" class="w-6 h-6 text-purple-400"></i> VR Table Walkthrough</h3>
+                <button onclick="window.Modals.close('vr-walkthrough-modal')" class="text-slate-400 hover:text-white bg-surface-base p-2 rounded-full border border-surface-border"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="relative h-[75vh] bg-black flex items-center justify-center overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1600" class="w-full h-full object-cover opacity-70 cursor-move" alt="VR Panorama (Simulated)" style="transform: scale(1.1);">
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="bg-black/60 backdrop-blur px-8 py-4 rounded-full text-white font-bold border border-white/20 flex items-center gap-3 text-lg"><i data-lucide="move" class="w-6 h-6"></i> Drag to look around</div>
+                </div>
+                <!-- Interactive VR Hotspots -->
+                <div class="absolute top-[40%] left-[30%] w-10 h-10 bg-brand-500 rounded-full border-[3px] border-white shadow-[0_0_20px_rgba(225,92,77,0.8)] cursor-pointer hover:scale-125 transition-transform flex items-center justify-center group" onclick="window.App.showToast('Selected Table 4 (Window Seat).', 'success')">
+                    <span class="absolute -top-10 bg-black/80 px-3 py-1.5 rounded-lg text-sm font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-white/10">Table 4 (Available)</span>
+                </div>
+                <div class="absolute top-[50%] left-[60%] w-10 h-10 bg-emerald-500 rounded-full border-[3px] border-white shadow-[0_0_20px_rgba(16,185,129,0.8)] cursor-pointer hover:scale-125 transition-transform flex items-center justify-center group" onclick="window.App.showToast('Selected Table 12 (Booth).', 'success')">
+                    <span class="absolute -top-10 bg-black/80 px-3 py-1.5 rounded-lg text-sm font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-white/10">Table 12 (Booth)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // High Performance Data Pipeline - Real Rajasthani Restaurants & Menus
+        
+        // --- SUvarna Mahal (Fine Dining Indian) ---
+        const r1Data = [
+            "Shuruvaat (Starters)|Murgh Malai Kabab|Creamy, melt-in-the-mouth chicken pieces roasted in a tandoor.|850|0", "Shuruvaat (Starters)|Dahi Ke Kabab|Deep-fried patties made of hung curd and mild spices.|650|1", "Shuruvaat (Starters)|Gosht Seekh Kabab|Spiced minced lamb skewered and grilled to perfection.|950|0", "Shuruvaat (Starters)|Subz Galouti|Pan-seared, finely minced vegetable kebabs with a smoky flavor.|700|1", "Shuruvaat (Starters)|Paneer Tikka Sunheri|Cottage cheese marinated in a rich saffron-infused yogurt.|750|1", "Shuruvaat (Starters)|Machli Amritsari|Gram flour coated, carom seed flavored deep-fried fish.|900|0", "Shuruvaat (Starters)|Bhatti Ka Murgh|Rustic, spice-rubbed roasted chicken on the bone.|800|0", "Shuruvaat (Starters)|Bharwan Aloo|Tandoor-roasted potatoes stuffed with paneer, nuts, and spices.|600|1", "Shuruvaat (Starters)|Khumb Kurkuri|Crispy fried mushrooms stuffed with cheese and herbs.|650|1", "Shuruvaat (Starters)|Tandoori Jhinga|Jumbo prawns marinated in yogurt and Indian spices.|1400|0",
+            "Mukhya Bhojan (Mains)|Dal Bukhara|Black lentils simmered overnight on a tandoor, finished with cream.|750|1", "Mukhya Bhojan (Mains)|Murgh Makhani|Classic butter chicken in a velvety tomato and fenugreek gravy.|1050|0", "Mukhya Bhojan (Mains)|Paneer Lababdar|Cottage cheese cubes in a creamy, tangy tomato-onion gravy.|850|1", "Mukhya Bhojan (Mains)|Nihari Gosht|Slow-cooked lamb shank in a rich, aromatic, and spicy gravy.|1200|0", "Mukhya Bhojan (Mains)|Subz Diwani Handi|Mixed seasonal vegetables in a spinach and mint gravy.|700|1", "Mukhya Bhojan (Mains)|Laal Maas|Fiery Rajasthani mutton curry cooked with Mathania chilies.|1150|0", "Mukhya Bhojan (Mains)|Dum Aloo Kashmiri|Baby potatoes in a fennel and ginger infused yogurt gravy.|700|1", "Mukhya Bhojan (Mains)|Safed Maas|Mutton in a rich, creamy white gravy of cashews and almonds.|1250|0", "Mukhya Bhojan (Mains)|Pindi Chole|Rustic chickpea curry flavored with dry pomegranate seeds.|650|1", "Mukhya Bhojan (Mains)|Murgh Tikka Masala|Roasted chicken chunks in a spicy, thick gravy.|1100|0",
+            "Biryani Aur Pulao|Subz Dum Biryani|Fragrant basmati rice layered with seasonal vegetables and saffron.|750|1", "Biryani Aur Pulao|Murgh Awadhi Biryani|Chicken and rice cooked with aromatic spices and rose water.|950|0", "Biryani Aur Pulao|Jeera Rice|Basmati rice tempered with cumin seeds and ghee.|400|1", "Biryani Aur Pulao|Gosht Dum Biryani|Slow-cooked lamb and rice in a sealed pot (Dum).|1100|0", "Biryani Aur Pulao|Kashmiri Pulao|Sweet and savory rice cooked with dry fruits, nuts, and apples.|600|1", "Biryani Aur Pulao|Prawn Biryani|Coastal style spicy prawn biryani cooked with coconut milk.|1300|0", "Biryani Aur Pulao|Moti Pulao|Rice studded with small paneer balls resembling pearls.|650|1", "Biryani Aur Pulao|Saffron Rice|Rice delicately flavored and colored with pure saffron threads.|500|1", "Biryani Aur Pulao|Steamed Basmati|Plain, long-grain fragrant basmati rice.|300|1", "Biryani Aur Pulao|Tarkari Pulao|Simple, lightly spiced mixed vegetable rice.|550|1",
+            "Tandoor Se (Breads)|Butter Naan|Leavened refined flour bread, baked in tandoor, brushed with butter.|150|1", "Tandoor Se (Breads)|Garlic Naan|Naan topped with chopped garlic and coriander.|180|1", "Tandoor Se (Breads)|Lachha Paratha|Multi-layered, flaky whole wheat bread.|200|1", "Tandoor Se (Breads)|Keema Kulcha|Bread stuffed with spiced minced mutton.|350|0", "Tandoor Se (Breads)|Pudina Paratha|Whole wheat paratha flavored with dried mint leaves.|220|1", "Tandoor Se (Breads)|Roomali Roti|Paper-thin, soft bread cooked on an inverted griddle.|200|1", "Tandoor Se (Breads)|Paneer Kulcha|Bread stuffed with spiced grated cottage cheese.|280|1", "Tandoor Se (Breads)|Missi Roti|Spiced gram flour and wheat bread, a Rajasthani specialty.|180|1", "Tandoor Se (Breads)|Tandoori Roti|Whole wheat bread baked in the clay oven.|120|1", "Tandoor Se (Breads)|Onion Kulcha|Bread stuffed with finely chopped onions and spices.|220|1",
+            "Meetha (Desserts)|Ghevar with Rabri|Traditional Rajasthani disc-shaped sweet topped with thickened milk.|550|1", "Meetha (Desserts)|Kesari Rasmalai|Soft cottage cheese dumplings soaked in saffron-infused milk.|450|1", "Meetha (Desserts)|Moong Dal Halwa|Rich, warm dessert made from lentils, ghee, and dry fruits.|500|1", "Meetha (Desserts)|Gulab Jamun|Deep-fried milk solid balls soaked in rose-flavored sugar syrup.|350|1", "Meetha (Desserts)|Shahi Tukda|Fried bread slices soaked in hot milk with saffron and cardamom.|400|1", "Meetha (Desserts)|Kulfi Falooda|Traditional Indian ice cream served with vermicelli noodles.|450|1", "Meetha (Desserts)|Paan Ice Cream|Betel leaf and gulkand flavored artisanal ice cream.|350|1", "Meetha (Desserts)|Malpua|Indian pancakes fried in ghee and dipped in sugar syrup.|400|1", "Meetha (Desserts)|Phirni|Creamy sweet pudding made with powdered rice, almonds, and saffron.|450|1", "Meetha (Desserts)|Gajar Ka Halwa|Classic winter dessert made from slow-cooked carrots and milk.|400|1"
+        ];
+
+        // --- 1135 AD (Heritage Rajputana Cuisine) ---
+        const r2Data = [
+            "Starters|Murg Sooley|Smoked chicken chunks cooked over open charcoal.|750|0", "Starters|Maans Ke Sule|Spiced, smoked lamb fillets, a true Rajputana specialty.|950|0", "Starters|Paneer Ke Sooley|Cottage cheese marinated with robust spices and smoked.|650|1", "Starters|Sangri Ki Tikki|Patties made from desert beans (Sangri) and potatoes.|550|1", "Starters|Bhuni Tangri|Whole chicken legs marinated in yogurt and roasted in tandoor.|800|0", "Starters|Hara Bhara Kabab|Spinach, pea, and potato patties, pan-fried.|500|1", "Starters|Tali Macchi|Spicy, deep-fried river fish chunks.|850|0", "Starters|Ajwaini Jhinga|Prawns flavored with carom seeds and grilled.|1200|0", "Starters|Dhingri Dolma|Stuffed mushroom caps roasted in the clay oven.|600|1", "Starters|Seekh Kabab|Minced mutton on skewers, grilled over charcoal.|850|0",
+            "Rajputana Curries|Junglee Maans|A simple, rustic mutton curry made with just meat, ghee, salt, and dry red chilies.|1100|0", "Rajputana Curries|Murgh Jodhpuri|Spicy chicken curry with a distinct flavor of Mathania chilies.|950|0", "Rajputana Curries|Govind Gatte|Rich gram flour dumplings stuffed with dry fruits in a yogurt gravy.|700|1", "Rajputana Curries|Chakki Ki Sabzi|Steamed wheat flour chunks in a spicy, tangy gravy.|650|1", "Rajputana Curries|Papad Mangodi|A unique curry made with roasted papad and lentil dumplings.|550|1", "Rajputana Curries|Banjara Gosht|Slow-cooked mutton with rustic, whole spices.|1150|0", "Rajputana Curries|Safed Murgh|Chicken in a rich, white cashew and cream gravy.|1000|0", "Rajputana Curries|Ker Sangri|Traditional desert bean and berry dry curry.|650|1", "Rajputana Curries|Aloo Pyaaz Ki Sabzi|Baby potatoes and pearl onions in a robust tomato gravy.|500|1", "Rajputana Curries|Dal Panchmel|A mix of five lentils tempered with ghee, garlic, and chilies.|450|1",
+            "Breads & Rice|Bajre Ki Roti|Thick pearl millet flatbread, best served with ghee and garlic chutney.|120|1", "Rajputana Curries|Makki Ki Roti|Cornmeal flatbread.|120|1", "Breads & Rice|Khoba Roti|A thick, beautifully patterned wheat bread, baked slow.|150|1", "Breads & Rice|Tandoori Roti|Whole wheat bread baked in the clay oven.|80|1", "Breads & Rice|Ghee Roast Naan|Soft refined flour bread generously brushed with desi ghee.|120|1", "Breads & Rice|Kabuli Pulao|Rich rice dish loaded with dry fruits, nuts, and vegetables.|550|1", "Breads & Rice|Mutton Pulao|Flavorful rice cooked with tender mutton pieces and whole spices.|850|0", "Breads & Rice|Jeera Rice|Basmati rice tempered with cumin.|350|1", "Breads & Rice|Steamed Rice|Plain basmati rice.|250|1", "Breads & Rice|Moti Pulao|Rice studded with small paneer balls.|600|1",
+            "Accompaniments|Lehsun Ki Chutney|Fiery hot garlic and red chili paste. A must-have side.|150|1", "Accompaniments|Kachumbar Salad|Chopped onion, tomato, and cucumber salad.|180|1", "Accompaniments|Boondi Raita|Yogurt mixed with tiny fried gram flour balls.|200|1", "Accompaniments|Pudina Raita|Refreshing mint-flavored yogurt.|200|1", "Accompaniments|Roasted Papad|Crispy lentil wafers roasted over a flame.|100|1", "Accompaniments|Masala Papad|Roasted papad topped with spicy onion-tomato mix.|150|1", "Accompaniments|Mixed Pickle|Traditional spicy mixed vegetable pickle.|100|1", "Accompaniments|Green Salad|Sliced onions, cucumbers, tomatoes, and carrots.|150|1", "Accompaniments|Pineapple Raita|Sweet and savory yogurt with pineapple chunks.|250|1", "Accompaniments|Fried Green Chilies|Salted and fried green chilies.|80|1",
+            "Desserts|Churma|Sweet crumbled wheat mixture, traditionally served with Dal Bati.|450|1", "Desserts|Makhan Bada|Traditional sweet balls made from refined flour, fried and soaked in syrup.|400|1", "Desserts|Badam Ka Halwa|Rich pudding made with ground almonds, ghee, and milk.|600|1", "Desserts|Rasgulla|Soft milk-solid balls in sugar syrup.|300|1", "Desserts|Rajbhog|Spongy cottage cheese balls soaked in light sugar syrup.|350|1", "Desserts|Rabri|Thickened, sweetened milk flavored with cardamom.|400|1", "Desserts|Kulfi|Traditional dense Indian ice cream.|350|1", "Desserts|Jalebi|Crispy, deep-fried spirals soaked in sugar syrup.|300|1", "Desserts|Mawa Kachori|Rich pastry stuffed with sweetened milk solids and dry fruits.|450|1", "Desserts|Fruit Custard|Mixed seasonal fruits in vanilla custard.|350|1"
+        ];
+
+        // --- Chokhi Dhani (Village Theme Rajasthani) ---
+        const r3Data = [
+             "Welcome Drinks|Jaljeera|Refreshing cumin and mint-flavored digestive drink.|120|1", "Welcome Drinks|Aam Panna|Tangy and sweet raw mango cooler, perfect for summer.|150|1", "Welcome Drinks|Thandai|Spicy and cooling drink made with almonds, fennel, and pepper.|180|1", "Welcome Drinks|Masala Chaas|Spiced buttermilk with roasted cumin and fresh mint.|100|1", "Welcome Drinks|Lassi|Thick, sweet churned yogurt drink.|130|1", "Welcome Drinks|Rooh Afza|Sweet, fragrant rose syrup mixed with chilled water.|110|1", "Welcome Drinks|Shikanji|Tangy lemonade spiced with black salt and cumin.|100|1", "Welcome Drinks|Fresh Lime Soda|Classic sweet or salted lime soda.|120|1", "Welcome Drinks|Watermelon Juice|Freshly squeezed watermelon juice.|150|1", "Welcome Drinks|Mint Mojito|Virgin mojito with fresh mint and lime.|160|1",
+            "Village Snacks|Mirchi Vada|Large green chili stuffed with potato, battered and fried.|150|1", "Village Snacks|Pyaz Kachori|Crispy deep-fried pastry filled with spicy onion mixture.|180|1", "Village Snacks|Dal Kachori|Crispy pastry stuffed with spiced moong dal.|160|1", "Village Snacks|Moong Dal Pakoda|Crispy lentil fritters served with green coriander chutney.|140|1", "Village Snacks|Aloo Tikki Chaat|Crispy potato patties topped with yogurt, sweet and spicy chutneys.|200|1", "Village Snacks|Pani Puri|Hollow crispy puris filled with tangy, spicy water and potato mix.|150|1", "Village Snacks|Bhel Puri|Crunchy mix of puffed rice, sev, onions, potatoes, and tangy chutneys.|160|1", "Village Snacks|Dahi Vada|Lentil dumplings soaked in thick sweet yogurt and topped with spices.|180|1", "Village Snacks|Samosa|Crushed samosas topped with chole (chickpea curry) and chutneys.|150|1", "Village Snacks|Papdi Chaat|Crispy flat wafers topped with boiled potatoes, yogurt, and spices.|180|1",
+            "The Grand Thali|Traditional Rajasthani Thali|An unlimited feast featuring Dal Bati Churma, Gatte Ki Sabzi, Ker Sangri, Kadhi, Bajre Ki Roti, Lehsun Chutney, Rice, and Malpua.|1200|1", "The Grand Thali|Maharaja Thali|Includes all items from the traditional thali plus paneer preparations, extra sweets, and premium seating.|1500|1", "The Grand Thali|Kids Thali|A smaller, less spicy version of the traditional thali.|800|1", "The Grand Thali|Jain Thali|The traditional feast prepared strictly without onions or garlic.|1200|1", "The Grand Thali|Corporate Thali|A specially curated thali for large groups.|1400|1", "The Grand Thali|Festival Special Thali|A unique thali featuring seasonal specialties (e.g., Makar Sankranti special).|1600|1", "The Grand Thali|Takeaway Thali Box|A neatly packed box with a selection of the best thali items.|900|1", "The Grand Thali|Premium Royal Thali|Served on silver-plated utensils with a dedicated server.|2000|1", "The Grand Thali|Gluten-Free Thali|Thali focusing on millet and corn breads instead of wheat.|1300|1", "The Grand Thali|Vegan Thali|Traditional thali prepared without ghee or dairy products.|1300|1",
+            "A La Carte Mains|Dal Bati (2 Pcs)|Baked wheat balls served with spicy mixed lentils.|400|1", "A La Carte Mains|Gatte Ki Sabzi|Gram flour dumplings simmered in a tangy yogurt-based gravy.|350|1", "A La Carte Mains|Ker Sangri|Traditional desert bean and berry dry curry, spicy and tangy.|450|1", "A La Carte Mains|Kadhi Pakora|Sour yogurt and gram flour curry with deep-fried onion pakoras.|300|1", "A La Carte Mains|Panchmel Dal|A nutritious blend of five different lentils cooked with Rajasthani spices.|300|1", "A La Carte Mains|Sev Tamatar|Spicy tomato curry topped with thick, crunchy gram flour sev.|280|1", "A La Carte Mains|Papad Ki Sabzi|A quick, savory curry made using roasted papads in a yogurt sauce.|250|1", "A La Carte Mains|Bajre Ki Roti (2 Pcs)|Thick, rustic pearl millet flatbread, best enjoyed with garlic chutney.|150|1", "A La Carte Mains|Lehsun Ki Chutney|Fiery hot garlic and red chili paste. A must-have side.|120|1", "A La Carte Mains|Govind Gatte|Rich version of Gatte ki Sabzi where dumplings are stuffed with dry fruits.|420|1",
+            "Sweets & Mukhwas|Malpua|Indian pancakes fried in ghee and dipped in sugar syrup.|300|1", "Sweets & Mukhwas|Ghevar|Traditional Rajasthani disc-shaped sweet.|400|1", "Sweets & Mukhwas|Churma|Sweet crumbled wheat.|350|1", "Sweets & Mukhwas|Moong Dal Halwa|Rich, warm dessert made from lentils and ghee.|380|1", "Sweets & Mukhwas|Rasgulla|Soft milk-solid balls in sugar syrup.|250|1", "Sweets & Mukhwas|Jalebi|Crispy, deep-fried spirals soaked in sugar syrup.|250|1", "Sweets & Mukhwas|Kulfi|Traditional dense Indian ice cream.|280|1", "Sweets & Mukhwas|Meetha Paan|Betel leaf filled with sweet preserves, fennel, and coconut.|100|1", "Sweets & Mukhwas|Saunf (Fennel Seeds)|Digestive mouth freshener.|50|1", "Sweets & Mukhwas|Gulkand|Sweet rose petal preserve.|120|1"
+        ];
+
+        // --- Laxmi Mishthan Bhandar (Street Food & Sweets) ---
+        const r4Data = [
+            "Street Chaat|Raj Kachori|King of chaats! Large crispy shell filled with lentils, yogurt, and chutneys.|180|1", "Street Chaat|Aloo Tikki Chaat|Crispy potato patties topped with yogurt, sweet and spicy chutneys.|150|1", "Street Chaat|Pani Puri (6 Pcs)|Hollow crispy puris filled with tangy, spicy water and potato mix.|100|1", "Street Chaat|Papdi Chaat|Crispy flat wafers topped with boiled potatoes, yogurt, and spices.|130|1", "Street Chaat|Dahi Vada|Lentil dumplings soaked in thick sweet yogurt and topped with spices.|140|1", "Street Chaat|Samosa Chaat|Crushed samosas topped with chole (chickpea curry) and chutneys.|150|1", "Street Chaat|Bhel Puri|Crunchy mix of puffed rice, sev, onions, potatoes, and tangy chutneys.|120|1", "Street Chaat|Kachori Chaat|Crushed Kachori topped with yogurt and chutneys.|150|1", "Street Chaat|Aloo Tokri Chaat|Fried potato basket filled with chaat ingredients.|180|1", "Street Chaat|Palak Patta Chaat|Crispy fried spinach leaves topped with yogurt and chutneys.|160|1",
+            "Hot Snacks|Pyaz Kachori|Crispy deep-fried pastry filled with spicy onion mixture. A Jaipur classic.|120|1", "Hot Snacks|Mirchi Vada|Large green chili stuffed with potato, battered and fried.|100|1", "Hot Snacks|Mawa Kachori|Rich pastry stuffed with sweetened milk solids and dry fruits (Sweet).|150|1", "Hot Snacks|Dal Kachori|Crispy pastry stuffed with spiced moong dal.|110|1", "Hot Snacks|Samosa|Crispy pastry stuffed with spiced potatoes and peas.|80|1", "Hot Snacks|Khamman Dhokla|Steamed gram flour savory cake.|120|1", "Hot Snacks|Khandvi|Soft, tightly rolled savory gram flour snack.|140|1", "Hot Snacks|Paneer Pakoda|Cottage cheese cubes dipped in gram flour batter and fried.|160|1", "Hot Snacks|Bread Pakoda|Bread slices stuffed with potato filling, battered and fried.|100|1", "Hot Snacks|Mix Veg Pakoda|Assorted vegetable fritters.|120|1",
+            "Traditional Sweets|Ghevar (Plain)|Traditional Rajasthani disc-shaped sweet.|600|1", "Traditional Sweets|Malai Ghevar|Ghevar topped with rich clotted cream (rabri).|800|1", "Traditional Sweets|Mishri Mawa|A classic Rajasthani dessert made with milk and crystallized sugar.|500|1", "Traditional Sweets|Milk Cake (Alwar Ka Mawa)|Granular, caramelized milk fudge.|650|1", "Traditional Sweets|Kalakand|A rich, grainy milk sweet.|600|1", "Traditional Sweets|Kaju Katli|Diamond-shaped sweet made from cashew nuts.|1000|1", "Traditional Sweets|Badam Barfi|Sweet made from almonds.|1200|1", "Traditional Sweets|Motichoor Ladoo|Tiny, sweet gram flour balls molded into round shapes.|400|1", "Traditional Sweets|Besan Ladoo|Sweet balls made from roasted gram flour.|450|1", "Traditional Sweets|Rasgulla|Spongy milk-solid balls in light sugar syrup.|300|1",
+            "Special Thalis|LMB Special Thali|A massive spread of authentic Rajasthani curries, breads, rice, and sweets.|750|1", "Special Thalis|Dal Bati Churma Plate|The iconic dish: baked wheat balls, spicy lentils, and sweet crumbled wheat.|450|1", "Special Thalis|Mini Thali|A compact meal with one paneer veg, one dry veg, dal, rice, and chapati.|350|1", "Special Thalis|Navratra Thali|Special fasting thali available during Navratri.|500|1", "Special Thalis|Jain Thali|Prepared strictly without onions or garlic.|600|1", "Special Thalis|Chole Bhature|Spicy chickpea curry served with fluffy, deep-fried bread.|250|1", "Special Thalis|Puri Sabzi|Deep-fried whole wheat bread served with spicy potato curry.|200|1", "Special Thalis|Pav Bhaji|Spicy mashed vegetable curry served with hot, buttered bread rolls.|220|1", "Special Thalis|Rajma Chawal|Spicy kidney bean curry served with steamed rice.|250|1", "Special Thalis|Kadhi Chawal|Yogurt and gram flour curry served with rice.|220|1",
+            "Beverages|Sweet Lassi|Thick, creamy churned yogurt topped with a dollop of white butter.|120|1", "Beverages|Salted Lassi|Refreshing salted yogurt drink.|100|1", "Beverages|Kesar Badam Milk|Hot or cold milk flavored with saffron and almonds.|150|1", "Beverages|Masala Chaas|Spiced buttermilk.|80|1", "Beverages|Cold Coffee|Blended iced coffee.|140|1", "Beverages|Fresh Lime Soda|Sweet or salted lime soda.|100|1", "Beverages|Aam Panna|Raw mango cooler.|120|1", "Beverages|Jaljeera|Cumin flavored digestive drink.|90|1", "Beverages|Filter Coffee|Strong South Indian style coffee.|100|1", "Beverages|Tea (Chai)|Classic Indian milk tea.|60|1"
+        ];
+
+        // --- Tapri Central (Cafe Bites & Chai) ---
+        const r5Data = [
+            "Chai & Hot Drinks|Masala Kullhad Chai|Strong tea brewed with spices and served in an earthy clay cup.|80|1", "Chai & Hot Drinks|Cutting Chai|A quick, strong half-glass of boiled ginger-cardamom tea.|50|1", "Chai & Hot Drinks|Ginger Tea|Tea brewed with fresh crushed ginger.|70|1", "Chai & Hot Drinks|Cardamom (Elaichi) Tea|Tea flavored primarily with green cardamom.|70|1", "Chai & Hot Drinks|Black Tea with Lemon|Simple black tea with a squeeze of fresh lemon.|60|1", "Chai & Hot Drinks|Green Tea|Classic healthy green tea.|80|1", "Chai & Hot Drinks|Kashmiri Kahwa|Green tea infused with spices, saffron, and almonds.|120|1", "Chai & Hot Drinks|Hot Coffee (Nescafe)|Classic instant hot coffee.|90|1", "Chai & Hot Drinks|Hot Chocolate|Rich, thick hot cocoa.|150|1", "Chai & Hot Drinks|Bournvita Milk|Hot milk mixed with malted chocolate powder.|100|1",
+            "Tapri Bites|Vada Pav Sliders|Miniature versions of the classic Mumbai street food in soft buns.|150|1", "Tapri Bites|Bun Maska|Soft, sweet bun heavily buttered inside and out.|80|1", "Tapri Bites|Cheese Garlic Bread|Toasted bread topped with garlic butter and melted cheese.|160|1", "Tapri Bites|Chilli Cheese Toast|Toasted bread topped with cheese, green chilies, and bell peppers.|160|1", "Tapri Bites|Maggi - Double Masala|The beloved instant noodles, cooked homestyle with extra spice.|120|1", "Tapri Bites|Maggi - Cheese & Corn|Maggi enriched with sweet corn and melted cheese.|150|1", "Tapri Bites|Masala Fries|Crispy french fries tossed in a secret spicy Indian masala mix.|140|1", "Tapri Bites|Peri Peri Fries|Fries tossed in spicy African bird's eye chili seasoning.|150|1", "Tapri Bites|Cheese Loaded Fries|Fries drenched in liquid cheese sauce.|180|1", "Tapri Bites|Onion Rings|Crispy battered onion rings.|140|1",
+            "Sandwiches|Bombay Club Sandwich|Triple-layered sandwich with potatoes, cucumber, tomatoes, and mint chutney.|180|1", "Sandwiches|Paneer Tikka Sandwich|Spicy paneer tikka filling grilled in jumbo bread slices.|220|1", "Sandwiches|Spinach & Corn Sandwich|Creamy spinach and sweet corn filling.|190|1", "Sandwiches|Veg Coleslaw Sandwich|Cold sandwich with creamy cabbage and carrot filling.|160|1", "Sandwiches|Grilled Cheese Sandwich|Classic gooey melted cheese sandwich.|150|1", "Sandwiches|Mushroom & Cheese Sandwich|Sautéed mushrooms and cheese.|200|1", "Sandwiches|Tandoori Paneer Sandwich|Paneer marinated in tandoori spices, grilled in bread.|230|1", "Sandwiches|Egg & Cheese Sandwich|Scrambled eggs and cheese (Contains Egg).|180|0", "Sandwiches|Chicken Tikka Sandwich|Smoky chicken chunks mixed with mayo and grilled.|250|0", "Sandwiches|Nutella Sandwich|Grilled sandwich filled with Nutella.|180|1",
+            "Coolers & Shakes|Cold Coffee with Ice Cream|Thick blended iced coffee topped with a scoop of vanilla.|180|1", "Coolers & Shakes|Oreo Shake|Thick milkshake blended with crushed Oreo cookies and chocolate syrup.|180|1", "Coolers & Shakes|KitKat Shake|Creamy shake loaded with KitKat chunks.|190|1", "Coolers & Shakes|Brownie Shake|A heavy, decadent shake blended with a full chocolate brownie.|220|1", "Coolers & Shakes|Mango Shake (Seasonal)|Fresh mango blended with milk and sugar.|180|1", "Coolers & Shakes|Virgin Mojito|Refreshing mint and lime soda.|140|1", "Coolers & Shakes|Peach Iced Tea|Chilled tea flavored with peach syrup.|130|1", "Coolers & Shakes|Lemon Iced Tea|Classic iced lemon tea.|120|1", "Coolers & Shakes|Fresh Lime Soda|Sweet or salted lime soda.|100|1", "Coolers & Shakes|Watermelon Cooler|Fresh watermelon juice with mint.|150|1",
+            "Sweet Endings|Sizzling Brownie|Warm walnut brownie on a hot sizzler plate, topped with ice cream and chocolate sauce.|250|1", "Sweet Endings|Nutella Waffle|Crispy waffle smothered in Nutella and topped with berries.|220|1", "Sweet Endings|Classic Waffle with Maple Syrup|Waffle served with butter and maple syrup.|180|1", "Sweet Endings|Choco Lava Cake|Gooey molten chocolate cake served warm.|180|1", "Sweet Endings|Fruit Custard|Mixed seasonal fruits folded into sweet vanilla custard.|150|1", "Sweet Endings|Gulab Jamun (2 pcs)|Warm milk-solid sweet balls.|90|1", "Sweet Endings|Ice Cream (2 Scoops)|Choice of Vanilla, Chocolate, or Strawberry.|120|1", "Sweet Endings|Dry Fruit Sundae|Vanilla ice cream topped with honey, nuts, figs, and raisins.|240|1", "Sweet Endings|Caramel Custard|Smooth custard with clear caramel sauce.|150|1", "Sweet Endings|Blueberry Cheesecake|Slice of rich cheesecake topped with blueberry compote.|220|1"
+        ];
+
+        const windowContext = window;
+
+        // The Master Database Structure
+        windowContext.Database = {
+            restaurants: [
+                {
+                    id: 1, city: "Jaipur", name: "1135 AD", location: "Amer Fort, Jaipur", cuisine: "Rajputana Heritage Cuisine",
+                    priceLevel: "₹₹₹₹", distance: "8.5 km", contact: "+91 141 253 0000", hours: "11:00 AM - 11:00 PM", mapQuery: "1135+AD+Amer+Fort",
+                    cover: "https://images.unsplash.com/photo-1549488344-c1143c7b3223?q=80&w=2000&auto=format&fit=crop", // Placeholder for grandeur
+                    tags: ["Heritage", "Royal", "Fine Dining", "Fort View", "Luxury"],
+                    stats: { rating: "4.8", reviews: "2.8k", wifi: "20 Mbps", crowd: "Moderate", sustain: "80", photo: "99" },
+                    aiScores: { work: 10, date: 100, family: 70, music: "Live Sitar/Sufi", noise: "Quiet (50dB)", wifiDown: "20 Mbps", wifiUp: "10 Mbps", charging: "None" },
+                    accessibility: { wheelchair: false, parking: "Fort Parking", petFriendly: false },
+                    gallery: ["https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000", "https://images.unsplash.com/photo-1544148103-0773bf10d330?q=80&w=1000", "https://images.unsplash.com/photo-1534008897995-27a23e859048?q=80&w=1000", "https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1000"],
+                    aiReviews: {
+                        pros: ["Unmatched royal ambiance inside the Amer Fort walls.", "The Shahi Lal Maas is legendary.", "Dining here feels like traveling back in time."],
+                        cons: ["Very expensive.", "Reaching the restaurant inside the fort can take time."]
+                    },
+                    photoSpots: [
+                        { title: "Sheesh Mahal Dining Room", time: "Dinner", icon: "moon", color: "yellow", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000" },
+                        { title: "Fort View Balcony", time: "Sunset", icon: "sun", color: "orange", img: "https://images.unsplash.com/photo-1534008897995-27a23e859048?q=80&w=1000" }
+                    ],
+                    videoWalkthrough: "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?q=80&w=1000",
+                    menu: []
+                },
+                {
+                    id: 2, city: "Jaipur", name: "Suvarna Mahal", location: "Rambagh Palace, Jaipur", cuisine: "Royal Indian Fine Dining",
+                    priceLevel: "₹₹₹₹", distance: "3.5 km", contact: "+91 141 221 1919", hours: "7:00 PM - 11:30 PM", mapQuery: "Suvarna+Mahal+Jaipur",
+                    cover: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2000&auto=format&fit=crop",
+                    tags: ["Royal", "Fine Dining", "Luxury", "Rajasthani"],
+                    stats: { rating: "4.9", reviews: "4.1k", wifi: "100 Mbps", crowd: "Relaxed", sustain: "85", photo: "95" },
+                    aiScores: { work: 10, date: 100, family: 85, music: "Live Sitar/Tabla", noise: "Quiet (40dB)", wifiDown: "100 Mbps", wifiUp: "50 Mbps", charging: "Available" },
+                    accessibility: { wheelchair: true, parking: "Valet", petFriendly: false },
+                    gallery: ["https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000", "https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1000", "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1000", "https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1000"],
+                    aiReviews: {
+                        pros: ["Dining here feels like being an actual Maharaja.", "Flawless, attentive service.", "The Laal Maas is arguably the best in the city."],
+                        cons: ["Strict dress code enforced.", "Extremely expensive dining experience."]
+                    },
+                    photoSpots: [
+                        { title: "Crystal Chandelier Hall", time: "Dinner", icon: "camera", color: "yellow", img: "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1000" }
+                    ],
+                    videoWalkthrough: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=1000",
+                    menu: []
+                },
+                 {
+                    id: 3, city: "Jaipur", name: "Chokhi Dhani", location: "Tonk Road, Jaipur", cuisine: "Authentic Rajasthani Village Experience",
+                    priceLevel: "₹₹", distance: "18 km", contact: "+91 141 277 0555", hours: "5:00 PM - 11:00 PM", mapQuery: "Chokhi+Dhani+Jaipur",
+                    cover: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=2000&auto=format&fit=crop", // Placeholder for village thali
+                    tags: ["Village Theme", "Family Friendly", "Unlimited Thali", "Cultural"],
+                    stats: { rating: "4.5", reviews: "25k", wifi: "10 Mbps", crowd: "Packed", sustain: "75", photo: "90" },
+                    aiScores: { work: 5, date: 60, family: 100, music: "Live Folk/Kalbelia", noise: "Loud (80dB)", wifiDown: "10 Mbps", wifiUp: "5 Mbps", charging: "None" },
+                    accessibility: { wheelchair: true, parking: "Large Lot", petFriendly: false },
+                    gallery: ["https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=1000", "https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=1000", "https://images.unsplash.com/photo-1599487405270-8e12eb2fea11?q=80&w=1000", "https://images.unsplash.com/photo-1626804475297-4160cbee1e18?q=80&w=1000"],
+                    aiReviews: {
+                        pros: ["Complete cultural immersion with folk dances, magic shows, and camel rides.", "The unlimited traditional thali is a massive feast.", "Great place to take kids and families."],
+                        cons: ["Very crowded, especially on weekends.", "Food quality can be inconsistent due to the massive volume."]
+                    },
+                    photoSpots: [
+                        { title: "Traditional Floor Seating", time: "Dinner", icon: "camera", color: "orange", img: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=1000" },
+                        { title: "Cultural Performers Area", time: "Evening", icon: "moon", color: "purple", img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=1000" }
+                    ],
+                    videoWalkthrough: "https://images.unsplash.com/photo-1525610553991-2bede1a236e2?q=80&w=1000",
+                    menu: []
+                },
+                {
+                    id: 4, city: "Jaipur", name: "Laxmi Mishthan Bhandar (LMB)", location: "Johari Bazaar, Jaipur", cuisine: "Street Food, Sweets & Thali",
+                    priceLevel: "₹₹", distance: "1.5 km", contact: "+91 141 256 5844", hours: "8:00 AM - 11:00 PM", mapQuery: "LMB+Johari+Bazaar+Jaipur",
+                    cover: "https://images.unsplash.com/photo-1626804475297-4160cbee1e18?q=80&w=2000&auto=format&fit=crop", // Sweets/thali placeholder
+                    tags: ["Heritage", "Street Food", "Family Friendly", "Pure Veg"],
+                    stats: { rating: "4.3", reviews: "18k", wifi: "20 Mbps", crowd: "Packed", sustain: "70", photo: "75" },
+                    aiScores: { work: 10, date: 50, family: 95, music: "Bustling City Sounds", noise: "Loud (85dB)", wifiDown: "20 Mbps", wifiUp: "5 Mbps", charging: "None" },
+                    accessibility: { wheelchair: false, parking: "Difficult/Street", petFriendly: false },
+                    gallery: ["https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=1000", "https://images.unsplash.com/photo-1589301760014-d929f39ce9b1?q=80&w=1000"],
+                    aiReviews: {
+                        pros: ["The authentic taste of traditional Ghevar and Kachoris.", "Located right in the heart of the beautiful Pink City markets.", "The Rajasthani Thali is legendary and pure vegetarian."],
+                        cons: ["Extremely crowded and noisy.", "Finding parking nearby is nearly impossible."]
+                    },
+                    photoSpots: [
+                        { title: "Sweet Display Counter", time: "Morning", icon: "sun", color: "orange", img: "https://images.unsplash.com/photo-1589301760014-d929f39ce9b1?q=80&w=1000" }
+                    ],
+                    videoWalkthrough: "https://images.unsplash.com/photo-1626804475297-4160cbee1e18?q=80&w=1000",
+                    menu: []
+                },
+                {
+                    id: 5, city: "Jaipur", name: "Tapri Central", location: "C Scheme, Jaipur", cuisine: "Cafe Bites, Street Food & Chai",
+                    priceLevel: "₹₹", distance: "1.2 km", contact: "+91 141 401 2222", hours: "7:00 AM - 10:00 PM", mapQuery: "Tapri+Central+Jaipur",
+                    cover: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=2000&auto=format&fit=crop",
+                    tags: ["Rooftop", "Sunset View", "Chai", "Casual", "Creator Friendly"],
+                    stats: { rating: "4.6", reviews: "12k", wifi: "80 Mbps", crowd: "Very Busy", sustain: "90", photo: "88" },
+                    aiScores: { work: 70, date: 85, family: 95, music: "Indie Pop", noise: "Loud (75dB)", wifiDown: "80 Mbps", wifiUp: "30 Mbps", charging: "Abundant" },
+                    accessibility: { wheelchair: false, parking: "Street", petFriendly: true },
+                    gallery: ["https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1000", "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=1000", "https://images.unsplash.com/photo-1445116572660-236099ce97f0?q=80&w=1000", "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1000"],
+                    aiReviews: {
+                        pros: ["Unbeatable sunset views over the central park.", "The Vada Pav and cutting chai are legendary.", "Great casual, energetic vibe."],
+                        cons: ["Almost always a waiting time.", "Can get very loud and crowded."]
+                    },
+                    photoSpots: [
+                        { title: "Rooftop Edge", time: "Sunset: 5-7 PM", icon: "sun", color: "orange", img: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1000" },
+                        { title: "The Tea Counter", time: "Anytime", icon: "camera", color: "blue", img: "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=1000" }
+                    ],
+                    videoWalkthrough: "https://images.unsplash.com/photo-1525610553991-2bede1a236e2?q=80&w=1000",
+                    menu: []
+                }
+            ],
+            
+            // Generate 450+ unique restaurants into memory
+            generateProceduralRestaurants: function(count) {
+                const cities = ["Jaipur", "Udaipur", "Jodhpur", "Ajmer", "Kota", "Bikaner", "Alwar", "Bharatpur", "Pushkar", "Mount Abu", "Chittorgarh", "Sikar", "Bhilwara", "Pali", "Tonk"];
+                const adjs = ["The Grand", "Vintage", "Urban", "Rustic", "Mystic", "Golden", "Hidden", "Nomad", "Spice", "Royal", "Desert", "Lakeview", "Heritage", "Oasis", "Sunset"];
+                const nouns = ["Bistro", "Cafe", "Lounge", "Courtyard", "Terrace", "Roastery", "Palace", "Kitchen", "Dhaba", "Bakery", "Patisserie", "Street Vendor", "Diner", "Retreat"];
+                const cuisines = ["North Indian", "Specialty Coffee", "Continental", "Italian", "Pan-Asian", "Vegan", "Rajasthani Traditional", "Street Food", "Bakery & Desserts"];
+                const tagsPool = ["Aesthetic", "Rooftop", "Live Music", "Date Night", "Work Friendly", "Heritage", "Pet Friendly", "Creator Friendly", "Family Friendly", "Late Night", "Fine Dining"];
+                
+                const images = [
+                    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800", "https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=800",
+                    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=800", "https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=800",
+                    "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=800", "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=800"
+                ];
+
+                const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+                
+                for (let i = 6; i <= count + 5; i++) {
+                    const rCity = getRandom(cities);
+                    const rName = `${getRandom(adjs)} ${getRandom(nouns)}`;
+                    const imgSet = [getRandom(images), getRandom(images), getRandom(images), getRandom(images)];
+                    
+                    this.restaurants.push({
+                        id: i, city: rCity, name: rName,
+                        location: `Central Area, ${rCity}`, cuisine: getRandom(cuisines),
+                        priceLevel: "₹".repeat(Math.floor(Math.random()*3)+1), distance: `${(Math.random()*15+0.5).toFixed(1)} km`,
+                        contact: `+91 9${Math.floor(Math.random() * 900000000) + 100000000}`, hours: "10:00 AM - 11:00 PM", mapQuery: encodeURIComponent(`${rName} ${rCity}`),
+                        cover: imgSet[0], tags: tagsPool.sort(() => 0.5 - Math.random()).slice(0, 3),
+                        stats: { rating: (Math.random()*(5-3.8)+3.8).toFixed(1), reviews: `${Math.floor(Math.random()*8)+1}k`, wifi: `${Math.floor(Math.random()*100)+20} Mbps`, crowd: getRandom(["Quiet", "Moderate", "Busy", "Packed"]), sustain: Math.floor(Math.random()*30)+70, photo: Math.floor(Math.random()*40)+60 },
+                        aiScores: { work: Math.floor(Math.random()*90)+10, date: Math.floor(Math.random()*90)+10, family: Math.floor(Math.random()*60)+40, music: getRandom(["Lo-Fi", "Acoustic", "Jazz", "Bollywood", "Live Folk"]), noise: getRandom(["Quiet", "Moderate", "Loud"]), wifiDown: `${Math.floor(Math.random()*100)+20} Mbps`, wifiUp: `${Math.floor(Math.random()*50)+10} Mbps`, charging: getRandom(["Abundant", "Available", "Limited"]) },
+                        accessibility: { wheelchair: Math.random() > 0.5, parking: getRandom(["Valet", "Street", "Private Lot"]), petFriendly: Math.random() > 0.7 },
+                        gallery: imgSet,
+                        aiReviews: { pros: ["Excellent ambiance and vibe.", "Quality of ingredients is top-notch."], cons: ["Can get quite crowded.", "Slightly delayed service during peak hours."] },
+                        photoSpots: [{ title: "Main Dining Hall", time: "Daytime", icon: "camera", color: "blue", img: imgSet[1] }], 
+                        videoWalkthrough: imgSet[2],
+                        // Injecting Sustainability & Dynamic Features into procedural generation
+                        menu: []
+                    });
+                }
+            }
+        };
+
+        // Efficient Data Unpacker for massive menus
+        function expandMenus() {
+            const imgMap = {
+                veg: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400&auto=format&fit=crop", // General veg fallback
+                nonveg: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?q=80&w=400&auto=format&fit=crop", // General nonveg fallback
+                drink: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=400&auto=format&fit=crop",
+                dessert: "https://images.unsplash.com/photo-1551024506-0bc97380b589?q=80&w=400&auto=format&fit=crop",
+                street: "https://images.unsplash.com/photo-1601050690597-df0568f70950?q=80&w=400&auto=format&fit=crop"
+            };
+
+            function parseMenuData(denseArray) {
+                const map = {};
+                denseArray.forEach((str, idx) => {
+                    const [cat, name, desc, price, isVegStr] = str.split('|');
+                    if (!map[cat]) map[cat] = [];
+                    const isVeg = isVegStr === '1';
+                    
+                    let img = isVeg ? imgMap.veg : imgMap.nonveg;
+                    if (cat.toLowerCase().includes("dessert") || cat.toLowerCase().includes("dolci") || cat.toLowerCase().includes("sweet") || cat.toLowerCase().includes("meetha")) img = imgMap.dessert;
+                    if (cat.toLowerCase().includes("brew") || cat.toLowerCase().includes("chai") || cat.toLowerCase().includes("beverage") || cat.toLowerCase().includes("cooler") || cat.toLowerCase().includes("drinks")) img = imgMap.drink;
+                    if (cat.toLowerCase().includes("street") || cat.toLowerCase().includes("chaat") || cat.toLowerCase().includes("bites") || cat.toLowerCase().includes("snacks")) img = imgMap.street;
+
+                    map[cat].push({
+                        id: Math.floor(Math.random() * 1000000) + idx,
+                        name: name, desc: desc, price: parseInt(price),
+                        img: img, isVeg: isVeg, ar: Math.random() > 0.8,
+                        co2: isVeg ? "0.4kg" : "2.1kg",
+                        discount: Math.random() > 0.8 // Feature 2: Dynamic Pricing
+                    });
+                });
+                return Object.keys(map).map(cat => ({ category: cat, items: map[cat] }));
+            }
+
+            const menuBanks = [parseMenuData(r1Data), parseMenuData(r2Data), parseMenuData(r3Data), parseMenuData(r4Data), parseMenuData(r5Data)];
+            
+            // Assign full Indian menus to ALL 450+ generated restaurants based on their profile
+            windowContext.Database.restaurants.forEach((r, idx) => {
+                if(r.id === 1) r.menu = menuBanks[1]; // 1135 AD gets Royal Rajputana
+                else if (r.id === 2) r.menu = menuBanks[0]; // Suvarna Mahal gets Royal Thali
+                else if (r.id === 3) r.menu = menuBanks[2]; // Chokhi Dhani gets Village Thali
+                else if (r.id === 4) r.menu = menuBanks[3]; // LMB gets Street Food
+                else if (r.id === 5) r.menu = menuBanks[4]; // Tapri gets Cafe Bites
+                else r.menu = menuBanks[idx % menuBanks.length];
+            });
+        }
+
+        // Generating 450+ restaurants instantly
+        windowContext.Database.generateProceduralRestaurants(450);
+        expandMenus();
+
+        // --- 2. GLOBAL STATE & LOGIC ---
+        windowContext.State = { currentCity: 'All', activeRestaurant: null, cart: [], platformFee: 15.00, displayCount: 30, shieldActive: false, searchQuery: '' };
+
+        windowContext.App = {
+            init: function() {
+                if(typeof lucide !== 'undefined') lucide.createIcons();
+                document.getElementById('db-counter').innerText = `Browsing ${windowContext.Database.restaurants.length} curated venues.`;
+                this.renderDiscoveryGrid();
+                windowContext.Cart.updateUI();
+                
+                // Show Palate Profiler on load to simulate onboarding (Feature 1)
+                setTimeout(() => { windowContext.Modals.open('palate-profiler-modal'); }, 1000);
+            },
+
+            simulateSwipe: function(direction) {
+                const container = document.getElementById('swipe-container');
+                if(!container) return;
+                const card = container.children[0];
+                if(card) {
+                    card.classList.add(`animate-swipe-${direction}`);
+                    setTimeout(() => { 
+                        windowContext.App.showToast("Palate Preference Saved via AI.", "success");
+                        windowContext.Modals.close('palate-profiler-modal'); 
+                    }, 500);
+                }
+            },
+
+            navigate: function(viewId, restaurantId = null) {
+                const discoveryView = document.getElementById('view-discovery');
+                const restaurantView = document.getElementById('view-restaurant');
+                if(!discoveryView || !restaurantView) return;
+
+                if (viewId === 'discovery') {
+                    restaurantView.style.display = 'none';
+                    discoveryView.style.display = 'block';
+                    windowContext.State.activeRestaurant = null;
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                } else if (viewId === 'restaurant' && restaurantId) {
+                    const res = windowContext.Database.restaurants.find(r => r.id === restaurantId);
+                    if (!res) { this.showToast('Data not found.', 'error'); return; }
+                    windowContext.State.activeRestaurant = res;
+                    this.populateRestaurantProfile(res);
+                    discoveryView.style.display = 'none';
+                    restaurantView.style.display = 'block';
+                    windowContext.UI.switchTab('menu');
+                    window.scrollTo({top: 0, behavior: 'smooth'});
+                }
+            },
+
+            renderDiscoveryGrid: function() {
+                const grid = document.getElementById('restaurant-grid');
+                if(!grid) return;
+                
+                let filtered = windowContext.Database.restaurants;
+                
+                if (windowContext.State.currentCity !== 'All') {
+                    filtered = filtered.filter(r => r.city === windowContext.State.currentCity);
+                }
+
+                if (windowContext.State.searchQuery) {
+                    const sq = windowContext.State.searchQuery.toLowerCase();
+                    filtered = filtered.filter(r => r.name.toLowerCase().includes(sq) || r.cuisine.toLowerCase().includes(sq) || r.tags.some(t => t.toLowerCase().includes(sq)));
+                }
+
+                const loadMoreBtn = document.getElementById('load-more-container');
+                if (loadMoreBtn) {
+                    if (filtered.length > windowContext.State.displayCount) {
+                        loadMoreBtn.style.display = 'block';
+                    } else {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                }
+
+                if (filtered.length === 0) {
+                     grid.innerHTML = `<div class="col-span-full py-16 text-center text-slate-500"><i data-lucide="map-pin-off" class="w-16 h-16 mx-auto mb-4 opacity-40"></i><p class="text-xl font-display font-medium text-white">No experiences found.</p><p class="mt-2">Try adjusting your filters or search query.</p></div>`;
+                     if(typeof lucide !== 'undefined') lucide.createIcons();
+                     return;
+                }
+
+                let html = '';
+                filtered.slice(0, windowContext.State.displayCount).forEach((res, index) => {
+                    html += `
+                    <div class="glass-card rounded-[2rem] overflow-hidden group cursor-pointer transition-all duration-500 hover:-translate-y-2 animate-slide-up border border-white/5 hover:border-brand-500/50 hover:shadow-[0_20px_40px_-15px_rgba(225,92,77,0.3)]" style="animation-delay: ${(index % 10) * 0.05}s" onclick="window.App.navigate('restaurant', ${res.id})">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="${res.cover}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                            <div class="absolute inset-0 bg-gradient-to-t from-surface-base via-surface-base/30 to-transparent opacity-90"></div>
+                            <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-xl text-xs font-bold text-white border border-white/10 shadow-lg flex items-center gap-2">
+                                ${res.priceLevel}
+                            </div>
+                            <div class="absolute bottom-5 left-5 right-5 flex justify-between items-end">
+                                <div class="pr-2">
+                                    <h3 class="text-3xl font-bold text-white font-display leading-tight drop-shadow-lg">${res.name}</h3>
+                                    <p class="text-sm text-slate-300 mt-2 flex items-center font-medium"><i data-lucide="map-pin" class="w-4 h-4 mr-1.5 text-brand-400"></i> ${res.city}</p>
+                                </div>
+                                <div class="bg-surface-base/80 backdrop-blur-md px-3 py-2 rounded-xl text-sm font-bold text-white flex items-center gap-1.5 border border-white/10 shadow-xl shrink-0"><i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i> ${res.stats.rating}</div>
+                            </div>
+                        </div>
+                        <div class="p-6 border-t border-white/5 bg-gradient-to-b from-surface-raised/50 to-surface-base">
+                            <p class="text-sm text-brand-400 font-bold mb-4 truncate uppercase tracking-widest">${res.cuisine}</p>
+                            <div class="flex gap-2 overflow-x-auto hide-scrollbar">
+                                ${res.tags.slice(0,3).map(tag => `<span class="bg-white/5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 whitespace-nowrap border border-white/5 shadow-sm">${tag}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                grid.innerHTML = html;
+                if(typeof lucide !== 'undefined') lucide.createIcons();
+            },
+
+            applyDietaryShield: function() {
+                document.querySelectorAll('.menu-item-card').forEach(card => {
+                    if(windowContext.State.shieldActive && card.dataset.veg !== 'true') {
+                        card.classList.add('dietary-shield-active');
+                    } else {
+                        card.classList.remove('dietary-shield-active');
+                    }
+                });
+            },
+
+            toggleDietaryShield: function() {
+                windowContext.State.shieldActive = !windowContext.State.shieldActive;
+                
+                const vegFilter = document.getElementById('filter-veg');
+                if(vegFilter) vegFilter.checked = windowContext.State.shieldActive;
+
+                if(windowContext.State.shieldActive) {
+                    this.showToast('Dietary Shield Active: Non-compliant items restricted.', 'success');
+                } else {
+                    this.showToast('Dietary Shield Disabled.', 'success');
+                }
+                
+                this.applyDietaryShield();
+            },
+
+            populateRestaurantProfile: function(res) {
+                const safeSetText = (id, text) => { const el = document.getElementById(id); if(el) el.innerText = text; };
+                const safeSetHTML = (id, html) => { const el = document.getElementById(id); if(el) el.innerHTML = html; };
+                
+                const coverEl = document.getElementById('res-cover');
+                if(coverEl) coverEl.src = res.cover;
+                
+                safeSetText('res-name', res.name);
+                safeSetText('res-location', `${res.distance} • ${res.location}`);
+                safeSetText('res-cuisine', `${res.priceLevel} • ${res.cuisine}`);
+                
+                safeSetText('stat-rating', res.stats.rating);
+                safeSetText('stat-reviews', `${res.stats.reviews} Revs`);
+                safeSetText('stat-wifi', res.stats.wifi);
+                safeSetText('stat-crowd', res.stats.crowd);
+                safeSetText('stat-eco', `${res.stats.sustain}/100`);
+
+                safeSetHTML('res-tags', res.tags.map(t => `<span class="px-3.5 py-1.5 bg-white/10 backdrop-blur-md rounded-xl text-sm font-bold text-white border border-white/20 shadow-lg">${t}</span>`).join(''));
+                
+                const mapBtn = document.getElementById('res-maps-btn');
+                if (mapBtn && res.mapQuery) mapBtn.href = `https://maps.google.com/?q=${res.mapQuery}`;
+                
+                // Gallery
+                safeSetHTML('res-gallery', res.gallery.map(img => `
+                    <div class="shrink-0 w-72 h-48 rounded-3xl overflow-hidden border border-white/10 gallery-item cursor-pointer shadow-xl bg-surface-raised">
+                        <img src="${img}" class="w-full h-full object-cover">
+                    </div>
+                `).join(''));
+
+                // Scores
+                safeSetText('score-work', `${res.aiScores.work}/100`);
+                const barWork = document.getElementById('bar-work');
+                if(barWork) barWork.style.width = `${res.aiScores.work}%`;
+                
+                safeSetText('score-date', `${res.aiScores.date}/100`);
+                const barDate = document.getElementById('bar-date');
+                if(barDate) barDate.style.width = `${res.aiScores.date}%`;
+                
+                safeSetText('score-family', `${res.aiScores.family}/100`);
+                const barFamily = document.getElementById('bar-family');
+                if(barFamily) barFamily.style.width = `${res.aiScores.family}%`;
+                
+                safeSetText('vibe-music', res.aiScores.music);
+                safeSetText('vibe-noise', res.aiScores.noise);
+                
+                // Wifi & Amenities
+                safeSetText('wifi-down', res.aiScores.wifiDown);
+                safeSetText('wifi-ports', res.aiScores.charging);
+                
+                safeSetHTML('res-amenities', `
+                    <div class="flex items-center gap-4 text-sm text-white font-medium p-4 bg-surface-raised/50 rounded-2xl border border-white/5 shadow-inner"><i data-lucide="${res.accessibility.wheelchair ? 'check-circle' : 'x-circle'}" class="w-6 h-6 ${res.accessibility.wheelchair ? 'text-emerald-400' : 'text-slate-500'}"></i> Wheelchair Accessible</div>
+                    <div class="flex items-center gap-4 text-sm text-white font-medium p-4 bg-surface-raised/50 rounded-2xl border border-white/5 shadow-inner"><i data-lucide="car" class="w-6 h-6 text-blue-400"></i> ${res.accessibility.parking} Parking</div>
+                    <div class="flex items-center gap-4 text-sm text-white font-medium p-4 bg-surface-raised/50 rounded-2xl border border-white/5 shadow-inner"><i data-lucide="${res.accessibility.petFriendly ? 'check-circle' : 'x-circle'}" class="w-6 h-6 ${res.accessibility.petFriendly ? 'text-emerald-400' : 'text-slate-500'}"></i> Pet Friendly</div>
+                `);
+
+                // Creator & Photos
+                const creatorThumb = document.getElementById('creator-video-thumb');
+                if (creatorThumb) creatorThumb.src = res.videoWalkthrough;
+                
+                safeSetHTML('res-photo-spots', res.photoSpots.map(spot => `
+                    <div class="relative h-64 rounded-3xl overflow-hidden group cursor-pointer border border-white/10 shadow-2xl">
+                        <img src="${spot.img}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                        <div class="absolute inset-0 bg-gradient-to-t from-surface-base/95 via-surface-base/40 to-transparent p-6 flex flex-col justify-end">
+                            <h4 class="text-white font-bold text-xl leading-tight mb-3 drop-shadow-md">${spot.title}</h4>
+                            <div class="flex items-center gap-2"><span class="text-xs font-bold bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-${spot.color}-400 flex items-center gap-2 border border-white/10"><i data-lucide="${spot.icon}" class="w-4 h-4"></i> ${spot.time}</span></div>
+                        </div>
+                    </div>
+                `).join(''));
+
+                safeSetHTML('ai-pros', res.aiReviews.pros.map(p => `<li class="flex items-start gap-4"><div class="bg-emerald-500/20 p-1.5 rounded-full shrink-0"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i></div> <span class="pt-1">${p}</span></li>`).join(''));
+                safeSetHTML('ai-cons', res.aiReviews.cons.map(c => `<li class="flex items-start gap-4"><div class="bg-rose-500/20 p-1.5 rounded-full shrink-0"><i data-lucide="minus" class="w-4 h-4 text-rose-400"></i></div> <span class="pt-1">${c}</span></li>`).join(''));
+
+                let menuSidebarHTML = '';
+                let menuContentHTML = '';
+
+                if (res.menu && res.menu.length > 0) {
+                    res.menu.forEach((cat, index) => {
+                        menuSidebarHTML += `<li><a href="#cat-${index}" class="block px-5 py-3 rounded-xl text-slate-400 font-bold hover:bg-white/5 hover:text-white transition-colors text-sm">${cat.category}</a></li>`;
+                        let itemsHTML = cat.items.map(item => `
+                            <div class="menu-item-card glass-card rounded-[2rem] p-5 flex gap-6 group transition-all duration-300 hover:shadow-2xl hover:border-brand-500/50 bg-gradient-to-br from-surface-raised/50 to-surface-base relative overflow-hidden" data-veg="${item.isVeg}">
+                                <!-- Feature 6: Dietary Shield Blur Overlay -->
+                                <div class="dietary-shield-lock bg-surface-base/80 backdrop-blur-xl"><div class="text-center p-4 bg-rose-500/10 border border-rose-500/30 rounded-2xl"><i data-lucide="shield-alert" class="w-10 h-10 text-rose-500 mx-auto mb-3 drop-shadow-[0_0_10px_rgba(244,63,94,0.8)]"></i><p class="text-white font-bold text-base">Shield Locked</p><p class="text-xs text-rose-300 mt-1 font-medium">Contains Non-Veg</p></div></div>
+                                
+                                <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl overflow-hidden shrink-0 relative shadow-inner">
+                                    <div class="transition-all duration-500 w-full h-full dietary-shield-content">
+                                        <img src="${item.img}" loading="lazy" alt="Food" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
+                                    </div>
+                                    ${item.ar ? `
+                                    <button onclick="window.Modals.previewAR('${item.img}')" class="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur-md text-white text-xs font-bold py-2.5 rounded-xl border border-white/20 hover:bg-purple-600 hover:border-purple-500 transition-all flex items-center justify-center gap-1.5 shadow-lg group/ar">
+                                        <i data-lucide="box" class="w-3.5 h-3.5 group-hover/ar:animate-pulse text-purple-400 group-hover/ar:text-white"></i> View in 3D
+                                    </button>
+                                    ` : ''}
+                                </div>
+                                <div class="flex flex-col justify-between flex-1 py-1 dietary-shield-content">
+                                    <div>
+                                        <div class="flex justify-between items-start gap-3">
+                                            <div>
+                                                <h3 class="font-bold text-white text-xl sm:text-2xl leading-tight inline drop-shadow-md">${item.name}</h3>
+                                                ${item.discount ? '<span class="ml-2 text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded-md font-bold uppercase tracking-wider shrink-0 align-middle">Dynamic Pricing: -10%</span>' : ''}
+                                            </div>
+                                            <div class="w-6 h-6 rounded-md border-2 ${item.isVeg ? 'border-green-500' : 'border-red-500'} flex items-center justify-center shrink-0 shadow-sm bg-surface-base">
+                                                <div class="w-2.5 h-2.5 ${item.isVeg ? 'bg-green-500' : 'bg-red-500'} rounded-full"></div>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm font-medium text-slate-400 mt-3 line-clamp-2 pr-4 leading-relaxed">${item.desc}</p>
+                                    </div>
+                                    <div class="flex items-end justify-between mt-5">
+                                        <div>
+                                            <span class="font-display font-bold text-white text-3xl drop-shadow-lg">₹${item.discount ? Math.floor(item.price * 0.9) : item.price}</span>
+                                            <!-- Feature 33 & 35: Portions and CO2 -->
+                                            <p class="text-xs text-slate-400 mt-2 font-bold uppercase tracking-wider"><i data-lucide="leaf" class="w-3 h-3 inline text-emerald-500"></i> ${item.co2} CO₂ • <span class="underline cursor-pointer hover:text-white">Half Portion</span></p>
+                                        </div>
+                                        <!-- Properly Escaped String Injection to Prevent Crash -->
+                                        <button onclick="window.Cart.add('${encodeURIComponent(item.name)}', ${item.discount ? Math.floor(item.price * 0.9) : item.price})" class="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-white/5 text-brand-400 hover:bg-brand-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-white/10 shadow-xl hover:shadow-[0_0_20px_rgba(225,92,77,0.5)] active:scale-90 group/btn">
+                                            <i data-lucide="plus" class="w-6 h-6 group-hover/btn:scale-125 transition-transform"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+
+                        menuContentHTML += `
+                            <div id="cat-${index}" class="mb-14 pt-4 animate-slide-up" style="animation-delay: ${index * 0.05}s">
+                                <h2 class="text-4xl font-bold font-display text-white mb-8 flex items-center gap-5">${cat.category} <span class="h-[2px] flex-1 bg-gradient-to-r from-white/20 to-transparent rounded-full"></span></h2>
+                                <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">${itemsHTML}</div>
+                            </div>
+                        `;
+                    });
+                } else {
+                     menuContentHTML = `<div class="p-16 text-center text-slate-500"><i data-lucide="utensils" class="w-16 h-16 mx-auto mb-5 opacity-40"></i><p class="text-xl font-bold text-white">Menu is being updated.</p></div>`;
+                }
+
+                safeSetHTML('menu-categories-list', menuSidebarHTML);
+                safeSetHTML('res-menu-container', menuContentHTML);
+                if(typeof lucide !== 'undefined') lucide.createIcons();
+                
+                // Resync Checkbox
+                const vegFilter = document.getElementById('filter-veg');
+                if(vegFilter) vegFilter.checked = windowContext.State.shieldActive;
+                this.applyDietaryShield();
+            },
+
+            showToast: function(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                if(!container) return;
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const icon = type === 'success' ? 'check-circle-2' : 'alert-circle';
+                const textColor = type === 'success' ? 'text-emerald-400' : 'text-rose-400';
+                toast.innerHTML = `<div class="flex items-center gap-3"><i data-lucide="${icon}" class="w-6 h-6 ${textColor}"></i> <span>${message}</span></div>`;
+                container.appendChild(toast);
+                if(typeof lucide !== 'undefined') lucide.createIcons();
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(20px)';
+                    toast.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+                    setTimeout(() => toast.remove(), 400);
+                }, 3500);
+            },
+            
+            selectPartySize: function(btn) {
+                document.querySelectorAll('.party-btn').forEach(b => {
+                    b.className = "party-btn flex-1 bg-surface-base text-slate-300 font-bold py-4 rounded-xl border border-white/10 hover:border-brand-500 transition-colors shadow-inner text-xl";
+                });
+                btn.className = "party-btn flex-1 bg-brand-500 text-white font-bold py-4 rounded-xl border border-brand-400 transition-colors shadow-[0_0_15px_rgba(225,92,77,0.4)] text-xl";
+            },
+
+            confirmBooking: function() { windowContext.Modals.close('booking-modal'); this.showToast("Reservation confirmed! Check your email.", "success"); },
+            confirmWaitlist: function() { windowContext.Modals.close('waitlist-modal'); this.showToast("You're on the list! We'll ping you soon.", "success"); }
+        };
+
+        windowContext.UI = {
+            handleSearch: function(val) {
+                windowContext.State.searchQuery = val;
+                windowContext.App.renderDiscoveryGrid();
+            },
+
+            filterCity: function(city) {
+                windowContext.State.currentCity = city;
+                windowContext.State.displayCount = 30; // reset pagination
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active', 'bg-brand-500', 'text-white', 'shadow-[0_0_20px_rgba(225,92,77,0.5)]', 'border-transparent');
+                    btn.classList.remove('border-emerald-500/30', 'text-emerald-400', 'bg-emerald-500/10'); // Clean rescue tab style
+                    btn.classList.add('bg-surface-raised/50', 'text-slate-300', 'border-white/10');
+                });
+                // Find and style active button
+                const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+                const activeBtn = buttons.find(b => b.textContent.includes(city) || (city === 'All' && b.textContent.includes('All')));
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-surface-raised/50', 'text-slate-300', 'border-white/10');
+                    activeBtn.classList.add('active', 'bg-brand-500', 'text-white', 'shadow-[0_0_20px_rgba(225,92,77,0.5)]', 'border-transparent');
+                }
+                windowContext.App.renderDiscoveryGrid();
+            },
+
+            switchTab: function(tabId) {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active', 'text-brand-500');
+                    btn.classList.add('text-slate-400');
+                });
+                const clickedBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+                if (clickedBtn) {
+                    clickedBtn.classList.add('active', 'text-brand-500');
+                    clickedBtn.classList.remove('text-slate-400');
+                }
+                document.querySelectorAll('.tab-content').forEach(section => {
+                    section.style.display = 'none';
+                    section.classList.remove('animate-fade-in');
+                });
+                const targetSection = document.getElementById(`tab-content-${tabId}`);
+                if (targetSection) {
+                    targetSection.style.display = 'block';
+                    void targetSection.offsetWidth; 
+                    targetSection.classList.add('animate-fade-in');
+                }
+            },
+            loadMore: function() { 
+                windowContext.State.displayCount += 30;
+                windowContext.App.renderDiscoveryGrid();
+            }
+        };
+
+        windowContext.Cart = {
+            add: function(encodedName, price) {
+                const name = decodeURIComponent(encodedName);
+                windowContext.State.cart.push({ id: Date.now() + Math.random(), name, price });
+                this.updateUI();
+                windowContext.App.showToast(`Added ${name} to cart`);
+                const badge = document.getElementById('cart-badge');
+                if (badge) {
+                    badge.classList.remove('scale-0');
+                    badge.classList.add('scale-100', 'animate-pulse');
+                    setTimeout(() => badge.classList.remove('animate-pulse'), 500);
+                }
+            },
+            remove: function(id) {
+                windowContext.State.cart = windowContext.State.cart.filter(item => item.id !== id);
+                this.updateUI();
+            },
+            updateUI: function() {
+                const container = document.getElementById('cart-items');
+                const badge = document.getElementById('cart-badge');
+                const btn = document.getElementById('checkout-btn');
+                
+                if (badge) badge.textContent = windowContext.State.cart.length;
+                
+                if (windowContext.State.cart.length === 0) {
+                    if (container) {
+                        container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-500 opacity-80"><div class="w-24 h-24 bg-surface-raised rounded-full flex items-center justify-center mb-6 shadow-inner border border-white/10"><i data-lucide="shopping-bag" class="w-10 h-10 text-slate-400"></i></div><p class="font-display font-bold text-white text-2xl mb-2">Cart is empty</p><p class="text-sm font-medium text-center px-6">Explore the digital menu to build your perfect meal.</p></div>`;
+                    }
+                    if (badge) { badge.classList.remove('scale-100'); badge.classList.add('scale-0'); }
+                    if (btn) btn.disabled = true;
+                    
+                    document.getElementById('cart-subtotal').textContent = '₹0.00';
+                    document.getElementById('cart-tax').textContent = '₹0.00';
+                    document.getElementById('cart-total').textContent = '₹0.00';
+                    if(typeof lucide !== 'undefined') lucide.createIcons();
+                    return;
+                }
+
+                if (btn) btn.disabled = false;
+                if (container) container.innerHTML = '';
+
+                let subtotal = 0;
+                windowContext.State.cart.forEach(item => {
+                    subtotal += item.price;
+                    const el = document.createElement('div');
+                    el.className = 'flex justify-between items-center p-4 bg-surface-raised/50 rounded-2xl border border-white/5 shadow-inner group';
+                    el.innerHTML = `
+                        <div class="pr-4">
+                            <p class="text-white font-bold text-base leading-tight mb-1.5">${item.name}</p>
+                            <p class="text-brand-400 font-bold text-sm">₹${item.price.toFixed(2)}</p>
+                        </div>
+                        <button onclick="window.Cart.remove(${item.id})" class="text-slate-500 bg-surface-base p-3 rounded-xl border border-white/10 hover:text-rose-400 hover:border-rose-500/50 hover:bg-rose-500/10 transition-colors shrink-0 shadow-lg" title="Remove"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                    `;
+                    container.appendChild(el);
+                });
+
+                const tax = subtotal * 0.05; // 5% GST
+                const total = subtotal + tax + windowContext.State.platformFee;
+
+                document.getElementById('cart-subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+                document.getElementById('cart-tax').textContent = `₹${tax.toFixed(2)}`;
+                document.getElementById('cart-total').textContent = `₹${total.toFixed(2)}`;
+                
+                const resName = document.getElementById('cart-restaurant-name');
+                if(resName && windowContext.State.activeRestaurant) resName.textContent = `Ordering from ${windowContext.State.activeRestaurant.name}`;
+
+                if(typeof lucide !== 'undefined') lucide.createIcons();
+            },
+            toggle: function() {
+                const sidebar = document.getElementById('cart-sidebar');
+                const overlay = document.getElementById('cart-overlay');
+                if (!sidebar || !overlay) return;
+
+                if (sidebar.classList.contains('translate-x-full')) {
+                    sidebar.classList.remove('translate-x-full');
+                    overlay.classList.remove('hidden');
+                    setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                } else {
+                    sidebar.classList.add('translate-x-full');
+                    overlay.classList.add('opacity-0');
+                    setTimeout(() => overlay.classList.add('hidden'), 400);
+                }
+            },
+            checkout: function() {
+                const btn = document.getElementById('checkout-btn');
+                if (!btn) return;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto text-white"></i>`;
+                if(typeof lucide !== 'undefined') lucide.createIcons();
+                setTimeout(() => {
+                    windowContext.App.showToast("Payment Successful! Generating AI receipt...", "success");
+                    windowContext.State.cart = [];
+                    this.updateUI();
+                    this.toggle();
+                    btn.innerHTML = `Proceed to Checkout <i data-lucide="arrow-right" class="w-6 h-6"></i>`;
+                    if(typeof lucide !== 'undefined') lucide.createIcons();
+                }, 1500);
+            }
+        };
+
+        windowContext.Modals = {
+            open: function(id) { const modal = document.getElementById(id); if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); } },
+            close: function(id) { const modal = document.getElementById(id); if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } },
+            previewAR: function(imgSrc) { const img = document.getElementById('ar-image'); if (img) img.src = imgSrc; this.open('ar-modal'); }
+        };
+
+        // Boot Application
+        windowContext.App.init();
+
+    </script>
+</body>
+</html>
